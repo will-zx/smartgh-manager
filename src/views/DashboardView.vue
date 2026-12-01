@@ -4,22 +4,12 @@ import Icon from '../components/Icon.vue';
 import MetricsGrid from '../components/MetricsGrid.vue';
 import StatusPills from '../components/StatusPills.vue';
 import TrendChart from '../components/TrendChart.vue';
-import { state, zoneName } from '../lib/store.js';
+import { state } from '../lib/store.js';
 </script>
 
 <template>
   <div class="space-y-6">
-    <section class="flex flex-wrap items-end justify-between gap-5">
-      <div>
-        <p class="eyebrow">Zona {{ String(state.currentZone + 1).padStart(2, '0') }}</p>
-        <h1 class="mt-2 text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold leading-tight tracking-[-0.045em] text-ink">
-          Kondisi Greenhouse
-        </h1>
-        <p class="mt-2 text-sm text-muted">
-          {{ zoneName() }} · iklim, kebutuhan air, dan status perangkat
-        </p>
-      </div>
-    </section>
+    <h1 class="sr-only">Kondisi Greenhouse</h1>
 
     <div class="sm:hidden">
       <StatusPills />

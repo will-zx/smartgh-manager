@@ -53,28 +53,29 @@ html {
 
 html.dark {
   color-scheme: dark;
-  --color-bg: #000000;
-  --color-surface: #0a0a0a;
-  --color-surface-2: #141414;
-  --color-line: #292929;
-  --color-line-strong: #454545;
-  --color-ink: #f2f2f2;
-  --color-muted: #b3b3b3;
-  --color-faint: #929292;
+  /* Palet gelap netral ala Google (Material dark), bukan hitam pekat. */
+  --color-bg: #202124;
+  --color-surface: #292a2d;
+  --color-surface-2: #303134;
+  --color-line: #3c4043;
+  --color-line-strong: #5f6368;
+  --color-ink: #e8eaed;
+  --color-muted: #bdc1c6;
+  --color-faint: #9aa0a6;
 
-  --color-primary: #8cacff;
-  --color-primary-dark: #bfd0ff;
-  --color-primary-soft: #202e4c;
-  --color-primary-line: #40547d;
+  --color-primary: #8ab4f8;
+  --color-primary-dark: #aecbfa;
+  --color-primary-soft: #23314d;
+  --color-primary-line: #3b5578;
 
-  --color-ok: #a6c98e;
-  --color-ok-soft: #263a27;
-  --color-warn: #f4c15d;
-  --color-warn-soft: #2b2110;
-  --color-warn-line: #5e4a1c;
-  --color-danger: #ff7d7d;
-  --color-danger-soft: #2c1517;
-  --color-danger-line: #5c2a2d;
+  --color-ok: #81c995;
+  --color-ok-soft: #1e3222;
+  --color-warn: #fdd663;
+  --color-warn-soft: #33291a;
+  --color-warn-line: #5c4a1e;
+  --color-danger: #f28b82;
+  --color-danger-soft: #3a1f1f;
+  --color-danger-line: #5f3230;
 
   --color-temp: #ff8a62;
   --color-hum: #6bb8f0;
@@ -83,9 +84,9 @@ html.dark {
   --color-etc: #e0bd54;
   --color-dose: #5ad7df;
 
-  --color-sidebar: #050505;
-  --color-sidebar-2: #101010;
-  --color-sidebar-line: #292929;
+  --color-sidebar: #303134;
+  --color-sidebar-2: #3c4043;
+  --color-sidebar-line: #4a4d51;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px -22px rgb(0 0 0 / 0.8);
   --shadow-float: 0 18px 50px -20px rgb(0 0 0 / 0.8);
@@ -179,7 +180,7 @@ html.dark {
   }
 
   .btn-icon {
-    @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink;
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink;
   }
 
   .spinner {
@@ -223,27 +224,23 @@ html.dark {
   }
 
   .top-nav-link {
-    @apply shrink-0 rounded-md px-3 py-2 text-[13px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink;
+    @apply shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink;
   }
 
   .top-nav-link.router-link-active {
-    @apply text-primary;
+    @apply bg-primary-soft text-primary-dark;
   }
 
   .zone-select {
-    @apply inline-flex min-w-0 max-w-28 shrink items-center gap-1 rounded-lg border border-line bg-bg px-2 py-2.5 text-[12px] font-bold text-ink sm:max-w-44 sm:gap-2 sm:px-3;
+    @apply inline-flex h-8 min-w-0 max-w-32 shrink items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[12px] font-semibold text-ink transition-colors hover:bg-surface-2 sm:max-w-44 sm:gap-2 sm:px-3;
   }
 
   .account-button {
-    @apply grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-[12px] font-extrabold text-primary-dark ring-1 ring-primary-line transition hover:ring-primary;
+    @apply grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-[11.5px] font-extrabold text-primary-dark ring-1 ring-primary-line transition hover:ring-primary;
   }
 
   .metric-card {
     @apply relative flex min-h-[138px] flex-col rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5;
-  }
-
-  .section-kicker {
-    @apply text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted;
   }
 
   .metric-probe {

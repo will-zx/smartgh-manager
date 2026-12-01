@@ -3,7 +3,12 @@ import {
   ADMIN_EMAIL,
   ADMIN_UID,
   CMD_TIMEOUT_MS,
+  RH_IDEAL_MAX,
+  RH_IDEAL_MIN,
+  TEMP_IDEAL_MAX,
+  TEMP_IDEAL_MIN,
   TREND_RANGE,
+  VPD_BAND,
   VPD_TARGET_MAX,
   VPD_TARGET_MIN,
   ZONES,
@@ -235,13 +240,21 @@ export const soilHealth = computed(() => {
   return { text: 'probe tidak terdeteksi', tone: 'danger' };
 });
 
+// Kata kondisi pada kartu metrik: di bawah ideal, di dalam pita, atau di atas.
+function bandHint(value, min, max, lowText, highText) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return { hint: null, hintTone: null };
+  }
+  if (value < min) return { hint: lowText, hintTone: 'warn' };
+  if (value > max) return { hint: highText, hintTone: 'warn' };
+  return { hint: 'Optimal', hintTone: 'ok' };
+}
+
 export const metrics = computed(() => {
   const d = state.lastData;
-  const ig = d?.irrigation || null;
-  const remainingBudget =
-    ig && ig.budgetMl !== null && ig.usedMl !== null
-      ? ig.budgetMl - ig.usedMl
-      : null;
+  const target = d?.phase?.target ?? null;
+  const vpdMin = target != null ? target - VPD_BAND : null;
+  const vpdMax = target != null ? target + VPD_BAND : null;
 
   return [
     {
@@ -250,7 +263,9 @@ export const metrics = computed(() => {
       value: d?.temperature,
       digits: 1,
       unit: '°C',
-      hint: 'SHT31',
+      sub: `Ideal ${TEMP_IDEAL_MIN}–${TEMP_IDEAL_MAX} °C`,
+      ...bandHint(d?.temperature, TEMP_IDEAL_MIN, TEMP_IDEAL_MAX, 'Terlalu dingin', 'Terlalu panas'),
+      gauge: { min: 0, max: 50 },
     },
     {
       key: 'hum',
@@ -258,16 +273,9 @@ export const metrics = computed(() => {
       value: d?.humidity,
       digits: 1,
       unit: '%',
-      hint: 'RH relatif',
-    },
-    {
-      key: 'soil',
-      label: 'Kadar air tanah',
-      value: d?.soil,
-      digits: 0,
-      unit: '%',
-      hint: soilHealth.value?.text || 'rata-rata probe',
-      hintTone: soilHealth.value?.tone,
+      sub: `Ideal ${RH_IDEAL_MIN}–${RH_IDEAL_MAX} %`,
+      ...bandHint(d?.humidity, RH_IDEAL_MIN, RH_IDEAL_MAX, 'Terlalu kering', 'Terlalu lembap'),
+      gauge: { min: 0, max: 100 },
     },
     {
       key: 'vpd',
@@ -275,7 +283,26 @@ export const metrics = computed(() => {
       value: d?.vpd,
       digits: 2,
       unit: 'kPa',
-      hint: d?.phase?.target != null ? `target ${d.phase.target.toFixed(2)}` : 'defisit tekanan',
+      sub:
+        target != null ? `Target ${target.toFixed(2)} kPa` : 'Defisit tekanan uap',
+      ...(target != null
+        ? bandHint(d?.vpd, vpdMin, vpdMax, 'Lembap', 'Kering')
+        : { hint: null, hintTone: null }),
+      gauge: { min: VPD_TARGET_MIN, max: VPD_TARGET_MAX, target },
+    },
+    {
+      key: 'soil',
+      label: 'Tanah',
+      value: d?.soil,
+      digits: 0,
+      unit: '%',
+      sub: 'Rata-rata probe',
+      hint: soilHealth.value?.text || null,
+      hintTone: soilHealth.value?.tone,
+      probes: [
+        { label: 'P2', value: d?.soil2 ?? null },
+        { label: 'P3', value: d?.soil3 ?? null },
+      ],
     },
     {
       key: 'etc',
@@ -283,39 +310,28 @@ export const metrics = computed(() => {
       value: d?.etc,
       digits: 2,
       unit: 'mm/hari',
-      hint: d?.tmeanFallback ? 'Tmean sementara (belum 24 jam)' : 'Blaney-Criddle',
+      sub: d?.tmeanFallback
+        ? 'Perhitungan Blaney-Criddle (Tmean sementara)'
+        : 'Perhitungan Blaney-Criddle (cabai)',
     },
-    ...(ig?.budgetMl != null
-      ? [{
-          key: 'budget',
-          label: 'Dosis harian',
-          value: ig.budgetMl,
-          unit: '',
-          ml: true,
-          hint:
-            remainingBudget === null
-              ? 'anggaran irigasi'
-              : remainingBudget > 0
-                ? `sisa ${fmtMlShort(remainingBudget)}`
-                : 'anggaran habis',
-        }]
-      : []),
-    ...(ig?.usedMl != null
-      ? [{
-          key: 'used',
-          label: 'Air terpakai',
-          value: ig.usedMl,
-          unit: '',
-          ml: true,
-          hint: 'hari ini',
-        }]
-      : []),
   ];
 });
 
-function fmtMlShort(v) {
-  return v >= 1000 ? `${(v / 1000).toFixed(1)} L` : `${Math.round(v)} mL`;
-}
+// Anggaran irigasi harian: dipisah dari `metrics` karena tampil sebagai satu
+// kartu ringkasan, bukan kartu membaca satu nilai.
+export const water = computed(() => {
+  const ig = state.lastData?.irrigation;
+  if (!ig) return null;
+  if (ig.budgetMl === null && ig.usedMl === null && ig.doseMl === null) return null;
+  const remainingMl =
+    ig.budgetMl !== null && ig.usedMl !== null ? ig.budgetMl - ig.usedMl : null;
+  return {
+    budgetMl: ig.budgetMl,
+    usedMl: ig.usedMl,
+    doseMl: ig.doseMl,
+    remainingMl,
+  };
+});
 
 const FLAT_FIELDS = ['temperature', 'humidity', 'vpd', 'etc', 'soil'];
 
@@ -730,6 +746,12 @@ export function resetPhaseCounter() {
 }
 
 export function exportCsv() {
+  if (!state.isAdmin) {
+    state.cmdStatus = '';
+    state.cmdError = 'Hanya admin yang boleh mengekspor log.';
+    state.cmdAt = Date.now();
+    return;
+  }
   const rows = [...state.logs].sort((a, b) => (a.ts ?? 0) - (b.ts ?? 0));
   if (!rows.length) {
     state.cmdStatus = 'Belum ada data untuk diekspor.';

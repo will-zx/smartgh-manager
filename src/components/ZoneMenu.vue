@@ -87,7 +87,7 @@ function zoneStatus(index) {
     >
       <div
         v-if="state.zoneMenuOpen"
-        class="fixed inset-0 z-50 grid place-items-center bg-sidebar/60 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 grid place-items-center p-4 backdrop-blur-sm"
         @click.self="close"
       >
         <div

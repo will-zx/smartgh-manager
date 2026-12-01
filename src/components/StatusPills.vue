@@ -19,12 +19,12 @@ const connection = computed(() => {
 
 <template>
   <div class="flex flex-wrap items-center gap-2">
-    <span class="pill" :class="connection.cls">
+    <span class="pill px-2.5 py-1 text-[11px]" :class="connection.cls">
       <span class="h-1.5 w-1.5 rounded-full" :class="connection.dot" />
       {{ connection.text }}
     </span>
-    <span v-if="state.lastData?.phase?.name" class="pill pill-off capitalize">
-      <Icon name="leaf" :size="11" />
+    <span v-if="state.lastData?.phase?.name" class="pill pill-off px-2.5 py-1 text-[11px] capitalize">
+      <Icon name="leaf" :size="12" />
       {{ state.lastData.phase.name }}
     </span>
   </div>

@@ -51,10 +51,10 @@ function statusTone(row) {
       <p class="eyebrow">Data perangkat</p>
       <h1 class="mt-2 text-[clamp(1.7rem,2.5vw,2.2rem)] font-bold tracking-[-0.04em] text-ink">Riwayat pembacaan</h1>
         <p class="text-[11.5px] text-muted">
-          {{ zoneName() }} · Jendela {{ rangeLabel }} · {{ matchedLogs.length }} baris
+          {{ zoneName() }} · Jendela {{ rangeLabel }}<template v-if="state.isAdmin"> · {{ matchedLogs.length }} baris</template>
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div v-if="state.isAdmin" class="flex items-center gap-2">
         <button class="btn" type="button" @click="exportCsv()">
           <Icon name="download" :size="14" class="text-primary" />
           Ekspor CSV
@@ -62,7 +62,26 @@ function statusTone(row) {
       </div>
     </div>
 
-    <div class="card card-pad">
+    <div v-if="!state.isAdmin" class="card card-pad max-w-xl">
+      <div class="flex items-start gap-3">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+          <Icon name="lock" :size="18" />
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-[14px] font-bold text-ink">Riwayat log terkunci</h2>
+          <p class="mt-1 text-[11.5px] leading-relaxed text-muted">
+            Riwayat pembacaan dan ekspor CSV hanya tersedia untuk admin. Sebagai tamu Anda tetap
+            bisa melihat kondisi terbaru dan grafik tren sensor di halaman dashboard.
+          </p>
+          <button class="btn btn-primary mt-3" type="button" @click="state.loginOpen = true">
+            <Icon name="user" :size="14" />
+            Masuk sebagai admin
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-else class="card card-pad">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative w-full sm:max-w-xs">
           <Icon
@@ -232,7 +251,7 @@ function statusTone(row) {
       </div>
     </div>
 
-    <p class="px-1 text-[10.5px] leading-relaxed text-faint">
+    <p v-if="state.isAdmin" class="px-1 text-[10.5px] leading-relaxed text-faint">
       Dashboard memuat {{ state.logLimit }} record terbaru dari Firebase RTDB dan menampilkan
       {{ state.logRows }} baris per halaman. Dashboard tidak menghapus data; log lama perlu
       kebijakan retensi dari sisi perangkat atau backend.

@@ -20,10 +20,7 @@ import {
 const route = useRoute();
 const userMenuOpen = ref(false);
 
-const initial = computed(() => {
-  const source = state.session?.email || 'Tamu';
-  return source.charAt(0).toUpperCase();
-});
+const initial = computed(() => (state.session?.email || '?').charAt(0).toUpperCase());
 
 const navItems = [
   { to: '/', name: 'dashboard', label: 'Dashboard' },
@@ -77,11 +74,11 @@ onUnmounted(() => {
   <div class="min-h-screen">
     <a class="skip-link" href="#main-content">Lewati ke konten</a>
     <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
-      <div class="mx-auto flex min-h-[72px] max-w-[1520px] flex-wrap items-center gap-1 px-3 py-2 sm:gap-2 sm:px-6 sm:py-0 xl:gap-5 lg:px-8">
-        <RouterLink to="/" class="shrink-0 whitespace-nowrap text-[14px] font-extrabold tracking-[0.04em] text-ink sm:text-[15px]" aria-label="Fieldnote Greenhouse, beranda">
-          FIELDNOTE <span class="hidden text-primary sm:inline">/</span> <span class="hidden sm:inline">GREENHOUSE</span>
+      <div class="mx-auto flex min-h-[64px] max-w-[1520px] flex-wrap items-center gap-1 px-3 py-2 sm:gap-2 sm:px-6 sm:py-0 xl:gap-5 lg:px-8">
+        <RouterLink to="/" class="shrink-0 whitespace-nowrap text-[15px] font-bold tracking-[-0.02em] text-ink sm:text-[17px]" aria-label="Beranda">
+          Kondisi Greenhouse
         </RouterLink>
-        <nav aria-label="Navigasi utama" class="order-last -mx-3 flex basis-[calc(100%+1.5rem)] items-center gap-1 overflow-x-auto border-t border-line px-3 pt-1 sm:-mx-6 sm:basis-[calc(100%+3rem)] sm:px-6 xl:order-none xl:mx-0 xl:min-w-0 xl:flex-1 xl:basis-auto xl:border-0 xl:px-0 xl:pt-0">
+        <nav aria-label="Navigasi utama" class="order-last -mx-3 flex basis-[calc(100%+1.5rem)] items-center gap-0.5 overflow-x-auto border-t border-line px-3 pt-1.5 pb-0.5 sm:-mx-6 sm:basis-[calc(100%+3rem)] sm:px-6 xl:order-none xl:mx-0 xl:min-w-0 xl:flex-1 xl:basis-auto xl:border-0 xl:px-0 xl:pt-0">
         <RouterLink
           v-for="item in navItems"
           :key="item.to"
@@ -104,18 +101,19 @@ onUnmounted(() => {
             @click="openZoneMenu"
           >
             <span class="min-w-0 truncate">{{ zoneName() }}</span>
-            <Icon name="chevronDown" :size="13" class="shrink-0" />
+            <Icon name="chevronDown" :size="12" class="shrink-0" />
           </button>
           <button class="btn-icon" type="button" title="Muat ulang semua data" aria-label="Muat ulang semua data" :disabled="state.refreshSpin" :aria-busy="state.refreshSpin" @click="refresh()">
             <span v-if="state.refreshSpin" class="spinner" aria-hidden="true" />
-            <Icon v-else name="refresh" :size="15" />
+            <Icon v-else name="refresh" :size="14" />
           </button>
           <button class="btn-icon" type="button" :title="state.theme === 'dark' ? 'Mode terang' : 'Mode gelap'" :aria-label="state.theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'" @click="toggleTheme()">
-            <Icon :name="state.theme === 'dark' ? 'sun' : 'moon'" :size="16" />
+            <Icon :name="state.theme === 'dark' ? 'sun' : 'moon'" :size="15" />
           </button>
           <div class="relative shrink-0" @click.stop>
             <button class="account-button" type="button" :aria-label="state.session ? 'Menu akun' : 'Login admin'" :aria-expanded="userMenuOpen" @click="openUser">
-              {{ initial }}
+              <Icon v-if="!state.session" name="incognito" :size="19" :stroke="1.6" />
+              <template v-else>{{ initial }}</template>
             </button>
             <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="scale-95 opacity-0" leave-active-class="transition duration-100 ease-in" leave-to-class="scale-95 opacity-0">
               <div v-if="userMenuOpen && state.session" class="card absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden p-1 shadow-float">

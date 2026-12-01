@@ -37,3 +37,13 @@ export const CMD_TIMEOUT_MS = 45_000;
 
 export const VPD_TARGET_MIN = 0.3;
 export const VPD_TARGET_MAX = 2.5;
+// Pita netral di sekitar target, sama dengan VPD_BAND_KPA di firmware: di
+// dalam pita ini fuzzy menentukan sendiri, di luar pita setpoint mengoreksi.
+export const VPD_BAND = 0.2;
+
+// Rentang ideal budidaya cabai untuk pita pada kartu metrik. Hanya untuk
+// tampilan; keputusan kendali tetap milik fuzzy di firmware.
+export const TEMP_IDEAL_MIN = 25;
+export const TEMP_IDEAL_MAX = 30;
+export const RH_IDEAL_MIN = 60;
+export const RH_IDEAL_MAX = 80;

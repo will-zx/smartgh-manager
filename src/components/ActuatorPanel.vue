@@ -160,6 +160,16 @@ function actualStatus(item) {
             <button class="btn btn-primary shrink-0 px-2.5 py-1.5 text-[10px]" type="submit">
               Set
             </button>
+            <button
+              class="btn shrink-0 px-2.5 py-1.5 text-[10px]"
+              :class="modes.blower === 'auto' ? 'bg-primary-soft text-primary-dark ring-1 ring-primary-line' : ''"
+              type="button"
+              title="Blower ikut keputusan fuzzy"
+              :aria-pressed="modes.blower === 'auto'"
+              @click="onSwitch('blower', 'auto')"
+            >
+              AUTO
+            </button>
           </form>
           <div v-else-if="state.isAdmin" class="seg w-full" role="group" :aria-label="`Mode ${it.label}`">
             <button
