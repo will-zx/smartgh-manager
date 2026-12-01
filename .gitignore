@@ -11,3 +11,10 @@ AGENTS.md
 IDEA.md
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Aset tooling agent (43 MB) dan lockfile-nya, bukan bagian aplikasi
+.agents/
+skills-lock.json
+docs/design-references/
+
+
