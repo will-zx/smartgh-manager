@@ -42,14 +42,24 @@ export const KC_TARGET_MAX = 2.0;
 
 export const PHASE_PRESETS = [
   { name: 'Semai', aliases: ['semai', 'awal', 'initial'], vpd: 0.6, kc: 0.35 },
-  { name: 'Vegetatif', aliases: ['vegetatif', 'development'], vpd: 0.9, kc: 0.7 },
+  {
+    name: 'Vegetatif',
+    aliases: ['vegetatif', 'development'],
+    vpd: 1.13,
+    kc: 0.7,
+  },
   {
     name: 'Generatif',
     aliases: ['generatif', 'pembungaan', 'bunga', 'buah', 'mid'],
-    vpd: 1.1,
+    vpd: 1.35,
     kc: 1.05,
   },
-  { name: 'Panen', aliases: ['panen', 'late'], vpd: 1.0, kc: 0.9 },
+  {
+    name: 'Panen',
+    aliases: ['panen', 'late'],
+    vpd: 1.5,
+    kc: 0.9,
+  },
 ];
 
 export const findPhasePreset = (name) => {

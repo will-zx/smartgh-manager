@@ -200,8 +200,8 @@ function applySetpoints() {
             class="rounded-lg border border-line bg-surface px-3 py-2 text-[11px] text-muted"
           >
             <span class="font-semibold text-ink">{{ selectedPreset.name }}</span>
-            · Target VPD {{ selectedPreset.vpd.toFixed(2) }} kPa
-            · Kc default {{ selectedPreset.kc.toFixed(2) }}
+            · VPD {{ selectedPreset.vpd.toFixed(2) }} kPa
+            · Kc {{ selectedPreset.kc.toFixed(2) }}
           </div>
 
           <template v-else>

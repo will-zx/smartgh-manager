@@ -395,6 +395,9 @@ Viewer **tidak** melihat switch di UI, dan kalau mencoba lewat UI pun rules akan
 alias preset (`semai`/`awal`/`initial`, `vegetatif`/`development`, `generatif`/`pembungaan`/
 `bunga`/`buah`/`mid`, atau `panen`/`late`) dipetakan firmware ke Kc preset.
 
+Preset VPD dashboard mengirim target tunggal melalui `set_vpd`: Semai 0,60 kPa, Vegetatif
+1,13 kPa, Generatif 1,35 kPa, dan Panen 1,50 kPa.
+
 ## 6. Menambah greenhouse baru
 
 1. Buat akun perangkat di Authentication → Users: `esp32-gh-02@device.local` + password acak

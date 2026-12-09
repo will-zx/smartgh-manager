@@ -72,9 +72,9 @@ test('preset aliases match firmware Kc selection', () => {
     PHASE_PRESETS.map(({ name, vpd, kc }) => [name, vpd, kc]),
     [
       ['Semai', 0.6, 0.35],
-      ['Vegetatif', 0.9, 0.7],
-      ['Generatif', 1.1, 1.05],
-      ['Panen', 1.0, 0.9],
+      ['Vegetatif', 1.13, 0.7],
+      ['Generatif', 1.35, 1.05],
+      ['Panen', 1.5, 0.9],
     ],
   );
   assert.equal(findPhasePreset('Awal').name, 'Semai');
