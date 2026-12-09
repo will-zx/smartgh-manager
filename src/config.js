@@ -37,6 +37,28 @@ export const CMD_TIMEOUT_MS = 45_000;
 
 export const VPD_TARGET_MIN = 0.3;
 export const VPD_TARGET_MAX = 2.5;
+export const KC_TARGET_MIN = 0.1;
+export const KC_TARGET_MAX = 2.0;
+
+export const PHASE_PRESETS = [
+  { name: 'Semai', aliases: ['semai', 'awal', 'initial'], vpd: 0.6, kc: 0.35 },
+  { name: 'Vegetatif', aliases: ['vegetatif', 'development'], vpd: 0.9, kc: 0.7 },
+  {
+    name: 'Generatif',
+    aliases: ['generatif', 'pembungaan', 'bunga', 'buah', 'mid'],
+    vpd: 1.1,
+    kc: 1.05,
+  },
+  { name: 'Panen', aliases: ['panen', 'late'], vpd: 1.0, kc: 0.9 },
+];
+
+export const findPhasePreset = (name) => {
+  const normalized = String(name ?? '').trim().toLowerCase();
+  return PHASE_PRESETS.find((preset) =>
+    preset.aliases.some((alias) => normalized.includes(alias)),
+  ) || null;
+};
+
 // Pita netral di sekitar target, sama dengan VPD_BAND_KPA di firmware: di
 // dalam pita ini fuzzy menentukan sendiri, di luar pita setpoint mengoreksi.
 export const VPD_BAND = 0.2;

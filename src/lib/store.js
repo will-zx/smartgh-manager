@@ -3,6 +3,9 @@ import {
   ADMIN_EMAIL,
   ADMIN_UID,
   CMD_TIMEOUT_MS,
+  findPhasePreset,
+  KC_TARGET_MAX,
+  KC_TARGET_MIN,
   RH_IDEAL_MAX,
   RH_IDEAL_MIN,
   TEMP_IDEAL_MAX,
@@ -11,6 +14,7 @@ import {
   VPD_BAND,
   VPD_TARGET_MAX,
   VPD_TARGET_MIN,
+  PHASE_PRESETS,
   ZONES,
 } from '../config.js';
 import {
@@ -190,6 +194,7 @@ export function normLog(src, key) {
       name: typeof raw.fase === 'string' ? raw.fase : null,
       target: numOrNull(raw.vpd_target),
       active: raw.fase_aktif === true,
+      kcActive: numOrNull(raw.kc_aktif),
       duration: numOrNull(raw.fase_durasi_s),
       elapsed: numOrNull(raw.fase_elapsed_s),
       remaining: numOrNull(raw.fase_sisa_s),
@@ -517,6 +522,7 @@ function cmdLabel(cmd) {
   if (cmd.action === 'set_vpd') return 'Target VPD';
   if (cmd.action === 'set_fase') return cmd.value ? 'Nama fase' : 'Nonaktifkan setpoint';
   if (cmd.action === 'set_durasi') return 'Durasi fase';
+  if (cmd.action === 'set_kc') return 'Kc fase';
   if (cmd.action === 'fase_reset') return 'Reset penghitung fase';
   return ACT_NAMES[cmd.action] || cmd.action;
 }
@@ -584,6 +590,7 @@ export async function sendCommand(action, value, extra = {}) {
       value,
       mode: extra.mode ?? null,
       seconds: extra.seconds ?? null,
+      expectedKc: extra.expectedKc ?? null,
       commandId: response?.name ?? null,
       baselineLogKey: baseline?._key ?? null,
       baselineLogTs: baseline?.ts ?? null,
@@ -665,7 +672,7 @@ export function setPhaseDuration(value, unit) {
   sendCommand('set_durasi', n, { unit, seconds });
 }
 
-export async function setPhaseSetpoints({ vpd, name, duration, unit }) {
+export async function setPhaseSetpoints({ preset: presetName, vpd, name, kc, duration, unit }) {
   const p = state.lastData?.phase;
   if (!p) {
     state.cmdError = 'Data fase belum tersedia — tunggu pembacaan perangkat.';
@@ -673,24 +680,83 @@ export async function setPhaseSetpoints({ vpd, name, duration, unit }) {
     return false;
   }
 
+  const preset = presetName
+    ? PHASE_PRESETS.find((item) => item.name === presetName)
+    : null;
+  if (presetName && !preset) {
+    state.cmdError = 'Preset fase tidak dikenal.';
+    state.cmdAt = Date.now();
+    return false;
+  }
+
   const jobs = [];
-  const vpdText = String(vpd ?? '').trim();
-  if (vpdText !== '') {
-    const n = Number(vpdText);
-    if (!Number.isFinite(n) || n < VPD_TARGET_MIN || n > VPD_TARGET_MAX) {
+  let customKc = null;
+  let targetVpd;
+  if (preset) {
+    jobs.push({
+      action: 'set_fase',
+      value: preset.name,
+      extra: { expectedKc: preset.kc },
+    });
+    targetVpd = preset.vpd;
+  } else {
+    const nm = String(name ?? '').trim();
+    if (!nm) {
+      state.cmdError = 'Nama fase kustom wajib diisi.';
+      state.cmdAt = Date.now();
+      return false;
+    }
+    if (nm.length > 23) {
+      state.cmdError = 'Nama fase maksimal 23 karakter.';
+      state.cmdAt = Date.now();
+      return false;
+    }
+    if (findPhasePreset(nm)) {
+      state.cmdError =
+        'Nama fase ini dikenali firmware sebagai preset. Pilih preset atau gunakan nama lain.';
+      state.cmdAt = Date.now();
+      return false;
+    }
+
+    const vpdText = String(vpd ?? '').trim();
+    if (vpdText === '') {
+      state.cmdError = 'Target VPD wajib diisi untuk fase kustom.';
+      state.cmdAt = Date.now();
+      return false;
+    }
+    targetVpd = Number(vpdText);
+    if (
+      !Number.isFinite(targetVpd) ||
+      targetVpd < VPD_TARGET_MIN ||
+      targetVpd > VPD_TARGET_MAX
+    ) {
       state.cmdError = `Target VPD harus antara ${VPD_TARGET_MIN} dan ${VPD_TARGET_MAX} kPa.`;
       state.cmdAt = Date.now();
       return false;
     }
-    if (p.target === null || Math.abs(p.target - n) >= 0.005) {
-      jobs.push({ action: 'set_vpd', value: n });
+
+    const kcText = String(kc ?? '').trim();
+    if (kcText === '') {
+      state.cmdError = 'Kc wajib diisi untuk fase kustom.';
+      state.cmdAt = Date.now();
+      return false;
     }
+    const kcValue = Number(kcText);
+    if (
+      !Number.isFinite(kcValue) ||
+      kcValue < KC_TARGET_MIN ||
+      kcValue > KC_TARGET_MAX
+    ) {
+      state.cmdError = `Kc harus antara ${KC_TARGET_MIN} dan ${KC_TARGET_MAX}.`;
+      state.cmdAt = Date.now();
+      return false;
+    }
+
+    jobs.push({ action: 'set_fase', value: nm });
+    customKc = kcValue;
   }
 
-  const nm = String(name ?? '').trim();
-  if (nm && nm !== (p.name || '')) {
-    jobs.push({ action: 'set_fase', value: nm });
-  }
+  jobs.push({ action: 'set_vpd', value: targetVpd });
 
   const durText = String(duration ?? '').trim();
   if (durText !== '') {
@@ -707,17 +773,10 @@ export async function setPhaseSetpoints({ vpd, name, duration, unit }) {
       state.cmdAt = Date.now();
       return false;
     }
-    if (p.duration === null || p.duration !== seconds) {
-      jobs.push({ action: 'set_durasi', value: n, extra: { unit, seconds } });
-    }
+    jobs.push({ action: 'set_durasi', value: n, extra: { unit, seconds } });
   }
 
-  if (!jobs.length) {
-    state.cmdStatus = 'Tidak ada setpoint yang berubah.';
-    state.cmdError = '';
-    state.cmdAt = Date.now();
-    return false;
-  }
+  if (!preset) jobs.push({ action: 'set_kc', value: customKc });
 
   const busy = jobs.find((job) => state.pending[job.action]);
   if (busy) {

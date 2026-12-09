@@ -14,9 +14,9 @@ const etc = computed(() => metrics.value.find((metric) => metric.key === 'etc') 
 const stats = computed(() => {
   const w = water.value || {};
   return [
-    { label: 'Dosis harian', value: fmtMl(w.budgetMl) },
+    { label: 'Anggaran air', value: fmtMl(w.budgetMl) },
     { label: 'Terpakai hari ini', value: fmtMl(w.usedMl) },
-    { label: 'Dosis per siklus', value: fmtMl(w.doseMl) },
+    { label: 'Air per siklus', value: fmtMl(w.doseMl) },
   ];
 });
 
@@ -34,7 +34,7 @@ const usedPct = computed(() => {
   return Math.max(0, Math.min(100, (w.usedMl / w.budgetMl) * 100));
 });
 
-// Sisa anggaran diterjemahkan ke jumlah siklus: satu siklus = satu dosis ETc.
+// Sisa anggaran diterjemahkan ke jumlah siklus: satu siklus = satu dosis air ETc.
 const cyclesLeft = computed(() => {
   const w = water.value;
   if (!w || w.remainingMl === null || !w.doseMl || w.remainingMl <= 0) return null;

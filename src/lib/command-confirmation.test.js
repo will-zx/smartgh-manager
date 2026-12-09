@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { findPhasePreset, PHASE_PRESETS } from '../config.js';
 import { isCommandConfirmed } from './command-confirmation.js';
 
 const baseRow = {
   _key: '-Oexample-new',
   ts: 1_700_000_020,
   override: { mist: 'off', irigasi: 'auto', blower: 'auto' },
-  phase: { target: 1.2, name: 'Vegetatif', active: true, duration: 86_400, elapsed: 10 },
+  phase: {
+    target: 1.2,
+    name: 'Vegetatif',
+    active: true,
+    kcActive: 0.7,
+    duration: 86_400,
+    elapsed: 10,
+  },
   misting: false,
   irigasi: false,
   blower: false,
@@ -57,6 +65,61 @@ test('confirms setpoint only from telemetry newer than the baseline', () => {
   };
 
   assert.equal(isCommandConfirmed(command, baseRow), true);
+});
+
+test('preset aliases match firmware Kc selection', () => {
+  assert.deepEqual(
+    PHASE_PRESETS.map(({ name, vpd, kc }) => [name, vpd, kc]),
+    [
+      ['Semai', 0.6, 0.35],
+      ['Vegetatif', 0.9, 0.7],
+      ['Generatif', 1.1, 1.05],
+      ['Panen', 1.0, 0.9],
+    ],
+  );
+  assert.equal(findPhasePreset('Awal').name, 'Semai');
+  assert.equal(findPhasePreset('Pembesaran buah').name, 'Generatif');
+  assert.equal(findPhasePreset('Fase khusus'), null);
+});
+
+test('confirms preset phase only when telemetry reports its default Kc', () => {
+  const command = {
+    action: 'set_fase',
+    value: 'Semai',
+    expectedKc: 0.35,
+    baselineLogKey: '-Oexample-old',
+    baselineLogTs: baseRow.ts - 20,
+  };
+  const row = {
+    ...baseRow,
+    phase: { ...baseRow.phase, name: 'Semai', kcActive: 0.35 },
+  };
+
+  assert.equal(isCommandConfirmed(command, row), true);
+  assert.equal(
+    isCommandConfirmed(command, {
+      ...row,
+      phase: { ...row.phase, kcActive: 0.7 },
+    }),
+    false,
+  );
+});
+
+test('confirms custom Kc from telemetry', () => {
+  const command = {
+    action: 'set_kc',
+    value: 1.25,
+    baselineLogKey: '-Oexample-old',
+    baselineLogTs: baseRow.ts - 20,
+  };
+
+  assert.equal(
+    isCommandConfirmed(command, {
+      ...baseRow,
+      phase: { ...baseRow.phase, kcActive: 1.25 },
+    }),
+    true,
+  );
 });
 
 test('confirms blower duty from the executed level', () => {

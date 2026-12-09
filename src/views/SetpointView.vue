@@ -10,7 +10,7 @@ import PhasePanel from '../components/PhasePanel.vue';
         Fase &amp; setpoint
       </h1>
       <p class="mt-1 text-[11.5px] text-muted">
-        Setpoint mengoreksi keluaran fuzzy, bukan menggantikannya.
+        Fase menentukan Kc irigasi; target VPD mengoreksi keluaran fuzzy.
       </p>
     </div>
 

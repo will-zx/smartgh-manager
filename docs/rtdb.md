@@ -373,21 +373,27 @@ tapi tidak push, atau push-nya gagal terus dan data ada di antrean MicroSD.
    `commands/{DEVICE_ID}`) juga sebenarnya terbaca — `POST` di REST Firebase setara `push()`,
    jadi objek itu berakhir sebagai anak ber-push-ID. Kunci eksplisit dipakai supaya urutan
    antrean perintah jelas, bukan karena bentuk lama tidak terbaca.
-2. ESP32 `pollCommands()` tiap 5 dtk → ambil 1 perintah terlama (push-ID Firebase terurut waktu)
-   → `controlSet*` / `controlRelease` → `DELETE` entri itu.
+2. Controller ESP32 `pollCommands()` tiap 5 dtk → ambil 1 perintah terlama (push-ID Firebase
+   terurut waktu) → terapkan perintah → `DELETE` entri itu. ESP8266 hanya mengirim suhu/RH ke
+   ESP32 melalui UART; hanya ESP32 yang mengakses RTDB.
 3. Override manual bersifat **tris-tata per aktuator**: `mode:"on"` = paksa nyala,
    `mode:"off"` = paksa mati, `mode:"auto"` (action `auto`) = lepas override **semua**
    aktuator. `mode` menang atas `value`; entri lama tanpa `mode` tetap terbaca
    (`true` = paksa nyala, `false` = lepas override aktuator itu). Setiap override
    kedaluwarsa sendiri setelah 10 menit.
-4. "Terkirim" ≠ "dieksekusi": dashboard menunggu konfirmasi dari nilai yang dipush
-   firmware (override terpasang / `vpd_target` / `fase` terpasang). Kalau 40 detik tidak
-   ada konfirmasi, dashboard menampilkan "belum dieksekusi" — perintah TIDAK dikirim ulang
-   otomatis (risiko aktuator berulang).
+4. "Terkirim" ≠ "dieksekusi": dashboard menunggu konfirmasi dari nilai yang dipush firmware
+   (override terpasang / `vpd_target` / `fase` / `kc_aktif`). Kalau 45 detik tidak ada
+   konfirmasi, dashboard menampilkan "belum dieksekusi" — perintah TIDAK dikirim ulang otomatis
+   (risiko aktuator berulang).
 
 Viewer **tidak** melihat switch di UI, dan kalau mencoba lewat UI pun rules akan menolak
-(`401`). Perintah yang didukung ESP32: `mist`, `irigasi`, `blower`, `set_blower_duty`,
-`auto`, `restart`, `set_vpd`, `set_fase`, `set_durasi`, `fase_reset`.
+(`401`). Perintah yang didukung controller: `mist`, `irigasi`, `blower`, `set_blower_duty`,
+`auto`, `restart`, `set_vpd`, `set_fase`, `set_durasi`, `set_kc`, `fase_reset`.
+
+`set_kc` menerima angka 0–2; nilai `0` menghapus override dan memakai Kc berdasarkan nama fase.
+`set_fase` dengan nama preset juga menghapus override Kc secara otomatis. Nama yang mengandung
+alias preset (`semai`/`awal`/`initial`, `vegetatif`/`development`, `generatif`/`pembungaan`/
+`bunga`/`buah`/`mid`, atau `panen`/`late`) dipetakan firmware ke Kc preset.
 
 ## 6. Menambah greenhouse baru
 
@@ -404,6 +410,12 @@ Viewer **tidak** melihat switch di UI, dan kalau mencoba lewat UI pun rules akan
 
 ## 7. Catatan data sensor
 
-`pushSensorLog` mengirim `temperature`, `humidity`, `soil`, `vpd`, `et0`, `status_sistem`,
-`manual_mode`, `ts`, dan `device`. Dashboard menampilkan `soil` di card metrik "Tanah" dan kolom
+Controller ESP32 mengirim telemetri fase `fase`, `vpd_target`, `fase_aktif`, `fase_durasi_s`,
+`fase_elapsed_s`, `fase_sisa_s`, dan `kc_aktif`. Field elapsed/sisa boleh absen saat jam belum
+tersinkron. Ringkasan irigasi air memakai `irigasi_dosis_ml`, `irigasi_anggaran_ml`,
+`irigasi_terpakai_ml`, serta field status `irigasi_*`; firmware ini tidak mengirim
+`fertigation_*`. ESP8266 hanya mengirim suhu/RH ke ESP32 melalui UART.
+
+Telemetri sensor lain mencakup `temperature`, `humidity`, `soil`, `vpd`, `et0`, `status_sistem`,
+`manual_mode`, `ts`, dan `device`. Dashboard menampilkan `soil` di kartu metrik "Tanah" dan kolom
 tabel. `device` dipakai untuk penelusuran saat multi-zone.
