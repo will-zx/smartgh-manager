@@ -104,6 +104,8 @@ greenhouse untuk admin, dan push sensor untuk tiap ESP32.
 zones/{deviceId}/sensor_logs/{pushKey}   ← ESP32 tulis, semua akun login baca
 commands/{deviceId}/{pushKey}           ← admin tulis, ESP32 baca lalu DELETE
 labels/{deviceId}                       ← nama greenhouse, admin tulis
+zones/{deviceId}/plant_growth/{plantId}/{weekId}
+                                         ← metadata pertumbuhan, admin tulis
 ```
 
 `deviceId` = `DEVICE_ID` di `../smartgh-firmware/firmware/src/secrets.h` unit tersebut, harus sama persis dengan
@@ -120,6 +122,15 @@ karena tidak ada rule-nya.
         "sensor_logs": {
           ".read":  true,
           ".write": "$zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2'"
+        },
+        "plant_growth": {
+          ".read": true,
+          "$plant": {
+            "$week": {
+              ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'",
+              ".validate": "newData.hasChildren(['date', 'photo_url', 'drive_file_id', 'created_at']) && (!newData.child('diameter_stem_mm').exists() || (newData.child('diameter_stem_mm').isNumber() && newData.child('diameter_stem_mm').val() >= 0))"
+            }
+          }
         }
       }
     },

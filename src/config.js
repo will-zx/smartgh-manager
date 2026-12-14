@@ -19,6 +19,9 @@ export const ADMIN_UID =
 export const ADMIN_EMAIL =
   runtime.ADMIN_EMAIL || 'mr.pman@mail.unnes.ac.id';
 
+export const PLANT_GROWTH_SCRIPT_URL =
+  runtime.PLANT_GROWTH_SCRIPT_URL || '';
+
 export const firebaseConfig = runtime.firebaseConfig || {
   apiKey: 'AIzaSyC1ox01jTx12i9-jBFZ3JaYVgnBfcYOjA0',
   projectId: 'smart-greenhouse-e214c',

@@ -9,6 +9,7 @@ window.__GH_CONFIG__ = {
   ZONES: [{ id: 'esp32-gh-01', name: 'Greenhouse 1' }],
   ADMIN_UID: 'UID_ADMIN',
   ADMIN_EMAIL: 'admin@example.com',
+  PLANT_GROWTH_SCRIPT_URL: 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec',
   firebaseConfig: {
     apiKey: 'API_KEY',
     projectId: 'PROJECT_ID',

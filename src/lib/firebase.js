@@ -1,4 +1,10 @@
-import { DB_URL, firebaseConfig, ADMIN_UID, ADMIN_EMAIL } from '../config.js';
+import {
+  DB_URL,
+  firebaseConfig,
+  ADMIN_UID,
+  ADMIN_EMAIL,
+  PLANT_GROWTH_SCRIPT_URL,
+} from '../config.js';
 
 // Sengaja memakai REST API Firebase, bukan SDK penuh: bundel jauh lebih kecil,
 // tidak ada koneksi websocket, dan pembacaan publik tetap jalan tanpa login.
@@ -165,4 +171,70 @@ export function writeCommand(zoneId, body) {
 
 export function writeLabel(zoneId, label) {
   return writePath(`labels/${encodeURIComponent(zoneId)}`, 'PUT', label);
+}
+
+export function readPlantGrowth(zoneId) {
+  return readPath(`zones/${encodeURIComponent(zoneId)}/plant_growth.json`);
+}
+
+export function writePlantGrowth(zoneId, plantId, weekId, body) {
+  return writePath(
+    `zones/${encodeURIComponent(zoneId)}/plant_growth/${encodeURIComponent(plantId)}/${encodeURIComponent(weekId)}`,
+    'PUT',
+    body,
+  );
+}
+
+export async function uploadPlantPhoto(payload) {
+  const s = await ensureSession();
+  if (!s) throw new Error('Sesi login berakhir. Silakan login ulang.');
+  if (!PLANT_GROWTH_SCRIPT_URL) {
+    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
+  }
+  const res = await fetch(PLANT_GROWTH_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...payload, token: s.idToken }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok !== true) {
+    throw new Error(data.error || `Upload foto gagal (HTTP ${res.status}).`);
+  }
+  return data;
+}
+
+export async function deletePlantPhoto(fileId) {
+  const s = await ensureSession();
+  if (!s) throw new Error('Sesi login berakhir. Silakan login ulang.');
+  if (!PLANT_GROWTH_SCRIPT_URL) {
+    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
+  }
+  const res = await fetch(PLANT_GROWTH_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'delete',
+      fileId,
+      token: s.idToken,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok !== true) {
+    throw new Error(data.error || `Penghapusan foto lama gagal (HTTP ${res.status}).`);
+  }
+  return data;
+}
+
+export async function readPlantPhoto(fileId) {
+  if (!PLANT_GROWTH_SCRIPT_URL) {
+    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
+  }
+  const res = await fetch(
+    `${PLANT_GROWTH_SCRIPT_URL}?action=image&fileId=${encodeURIComponent(fileId)}`,
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok !== true || !data.data) {
+    throw new Error(data.error || `Preview foto gagal (HTTP ${res.status}).`);
+  }
+  return `data:${data.mimeType || 'image/jpeg'};base64,${data.data}`;
 }

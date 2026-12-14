@@ -24,7 +24,7 @@ const initial = computed(() => (state.session?.email || '?').charAt(0).toUpperCa
 
 const navItems = [
   { to: '/', name: 'dashboard', label: 'Dashboard' },
-  { to: '/setpoint', name: 'setpoint', label: 'Setpoint' },
+  { to: '/setpoint', name: 'setpoint', label: 'Kendali & Pertumbuhan' },
   { to: '/log', name: 'log', label: 'Log Sensor' },
 ];
 

@@ -7,7 +7,12 @@ export default createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'dashboard', component: DashboardView, meta: { title: 'Dashboard' } },
-    { path: '/setpoint', name: 'setpoint', component: SetpointView, meta: { title: 'Setpoint' } },
+    {
+      path: '/setpoint',
+      name: 'setpoint',
+      component: SetpointView,
+      meta: { title: 'Kendali & Pertumbuhan' },
+    },
     { path: '/log', name: 'log', component: LogView, meta: { title: 'Log Sensor' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
