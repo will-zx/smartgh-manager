@@ -22,7 +22,7 @@ Dashboard adalah proyek **Vue 3 + Vite + Tailwind 4 + Chart.js** dengan `vue-rou
 src/
   main.js         createApp(App).use(router).mount('#app')
   router.js       route "/" (DashboardView) dan "/log" (LogView)
-  config.js       DB_URL, ZONES, ADMIN_UID/ADMIN_EMAIL, firebaseConfig — **di-commit**
+  config.js       DB_URL, ZONES, ADMIN_EMAIL, firebaseConfig — **di-commit**
                   (apiKey client bukan rahasia keras; yang melindungi = RTDB rules).
                   Vite memasukkannya ke bundle, jadi tidak perlu env var.
   lib/
@@ -35,7 +35,7 @@ src/
   style.css       @import "tailwindcss" + @theme (palet terang & gelap)
 public/
   config.js       (opsional) timpa konfigurasi tanpa build ulang:
-                  window.__GH_CONFIG__ = { DB_URL, ZONES, ADMIN_UID, ... }
+                  window.__GH_CONFIG__ = { DB_URL, ZONES, ADMIN_EMAIL, ... }
   _redirects      fallback SPA: /* /index.html 200
   _headers        header keamanan (CSP, X-Frame-Options, ...)
 ```
@@ -114,39 +114,15 @@ karena tidak ada rule-nya.
 
 #### Rules final
 
-```json
-{
-  "rules": {
-    "zones": {
-      "$zone": {
-        "sensor_logs": {
-          ".read":  true,
-          ".write": "$zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2'"
-        },
-        "plant_growth": {
-          ".read": true,
-          "$plant": {
-            "$week": {
-              ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'",
-              ".validate": "newData.hasChildren(['date', 'photo_url', 'drive_file_id', 'created_at']) && (!newData.child('diameter_stem_mm').exists() || (newData.child('diameter_stem_mm').isNumber() && newData.child('diameter_stem_mm').val() >= 0))"
-            }
-          }
-        }
-      }
-    },
-    "commands": {
-      "$zone": {
-        ".read":  "$zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2'",
-        ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'"
-      }
-    },
-    "labels": {
-      ".read":  true,
-      ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'"
-    }
-  }
-}
-```
+Rules yang bisa ditempel ke Firebase Console ada di `docs/rtdb-rules.json`.
+File itu sengaja di-ignore karena berisi UID Auth nyata. Jika belum ada, salin
+`docs/rtdb-rules.example.json`, lalu ganti `ADMIN_UID`, `DEVICE_UID_01`, dan
+`DEVICE_UID_02` dengan nilai dari Firebase Authentication → Users. Jangan
+menempelkan file example sebelum placeholder diganti.
+
+Apps Script juga membutuhkan properti lokal `ADMIN_UID`. Di editor Apps Script,
+buka **Project Settings → Script properties**, tambah `ADMIN_UID`, lalu isi UID
+admin yang sama. Nilai ini tidak disimpan di repository.
 
 Empat hal yang perlu diingat:
 - **Baca = publik, tulis = terkunci.** Dashboard dibuka untuk semua orang (mode "Tamu"), jadi
@@ -169,16 +145,16 @@ Empat hal yang perlu diingat:
 
 #### Akun
 
-| Akun | UID (dipakai di rules) | Peran |
+| Akun | UID (disimpan lokal, dipakai di rules) | Peran |
 |---|---|---|
-| `mr.pman@mail.unnes.ac.id` | `QpW484FycYRnq5S5rzNpON297F83` | admin — kontrol aktuator + set label |
-| `esp32-gh-01@device.local` | `p1Q4MrmL2ROBqoZh6UujwJHSIfW2` | perangkat (satu UID per unit) |
+| akun admin lokal | `ADMIN_UID` | admin — kontrol aktuator + set label |
+| akun perangkat lokal | `DEVICE_UID_01` | perangkat (satu UID per unit) |
 
 Cukup dua akun: **admin** dan **ESP32**. Pengunjung lain tidak perlu akun sama sekali —
 dashboard terbuka sebagai **Tamu**, dan hanya perlu login untuk kontrol.
 
-Akun `pluto@jmail.org` (`Y2TvgUGK8DebsgBZkXOrlNm4NtJ3`) **tidak lagi dipakai** sejak pembacaan
-dibuka ke publik; UID-nya boleh dihapus dari Authentication → Users.
+Akun viewer lama tidak diperlukan sejak pembacaan dibuka ke publik; hapus dari
+Authentication → Users jika memang sudah tidak dipakai.
 
 Akun dibuat di **Authentication → Users**; UID diambil dari kolom **User UID** di halaman yang sama,
 atau dari `localId` pada respons `accounts:signInWithPassword` (praktis untuk device — tidak perlu
@@ -199,7 +175,7 @@ dari domain deploy (`localhost` sudah default untuk pengembangan).
 Rules hanya menolak yang tidak berwenang — jadi yang diuji adalah kombinasiactor:
 
 ```bash
-API_KEY=AIzaSyC1ox01jTx12i9-jBFZ3JaYVgnBfcYOjA0
+API_KEY=<FIREBASE_API_KEY>
 DB=https://smart-greenhouse-e214c-default-rtdb.asia-southeast1.firebasedatabase.app
 Z=esp32-gh-01
 
@@ -270,10 +246,10 @@ luar, paste ulang rules itu → **Publish**. Butuh ~30 detik, tidak ada data yan
   bisa `signUp` (mis. `siapa-saja@device.local`) hanya berbekal apiKey. Karena itu rules memakai
   **allowlist UID**: akun hasil signup ber-UID acak → nol akses. (Menutup pendaftaran sepenuhnya
   butuh upgrade ke Identity Platform + blocking function — tidak perlu untuk capstone.)
-- **Daftar UID dan zona ada di rules** — rules contoh membatasi device `esp32-gh-01` ke zona yang
-  sama. Untuk unit baru, tambahkan kondisi pasangan zona–UID pada `sensor_logs.write` dan
-  `commands.read`, lalu publish rules tersebut di Firebase Console. Perubahan dokumentasi ini
-  tidak mengubah rules yang sedang aktif di Firebase.
+- **Daftar UID dan zona ada di rules lokal** — template di repository memakai placeholder dan
+  membatasi device `esp32-gh-01` ke zona yang sama. Untuk unit baru, tambahkan kondisi pasangan
+  zona–UID pada `sensor_logs.write` dan `commands.read`, lalu publish rules lokal tersebut di
+  Firebase Console. Perubahan dokumentasi ini tidak mengubah rules yang sedang aktif di Firebase.
 - **Legacy database secret**: firmware tidak memakainya lagi (murni ID token `?auth=<idToken>`).
   Kalau di **Project settings → Service accounts → Database secrets** masih ada entri, revoke.
 - **Password device** ikut ter-compile ke `firmware.bin`, jadi jangan dipakai ulang di layanan lain.

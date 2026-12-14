@@ -17,4 +17,7 @@ IDEA.md
 skills-lock.json
 docs/design-references/
 
+# Rules Firebase lokal berisi UID Auth nyata; gunakan template example
+docs/rtdb-rules.json
+
 

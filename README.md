@@ -43,7 +43,7 @@ Konfigurasi default ada di `src/config.js`:
 
 - `DB_URL`: URL Firebase Realtime Database
 - `ZONES`: daftar unit greenhouse (`id` device dan nama default)
-- `ADMIN_UID` / `ADMIN_EMAIL`: akun yang dianggap admin
+- `ADMIN_EMAIL`: akun yang dianggap admin di UI
 - `firebaseConfig`: `apiKey`, `projectId`, `authDomain`
 
 Untuk menimpa konfigurasi tanpa mengubah bundle, isi `public/config.js` dengan format seperti `public/config.example.js`. File tersebut dimuat sebelum bundle utama.

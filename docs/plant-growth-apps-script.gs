@@ -9,8 +9,7 @@
 
 const FOLDER_ID = '1isddQUXy09dtEpdhn6d1XLTimFHuOcvt';
 const FIREBASE_API_KEY = 'AIzaSyC1ox01jTx12i9-jBFZ3JaYVgnBfcYOjA0';
-const ADMIN_UID = 'QpW484FycYRnq5S5rzNpON297F83';
-const SCRIPT_VERSION = 'folder-v7-proxy-preview';
+const SCRIPT_VERSION = 'folder-v8-local-admin-uid';
 
 function testDriveAccess() {
   const folder = DriveApp.getFolderById(FOLDER_ID);
@@ -107,10 +106,15 @@ function readImage(fileId) {
     return jsonResponse({ ok: false, error: 'ID file Drive tidak valid.' });
   }
   try {
-    const blob = DriveApp.getFileById(String(fileId)).getBlob();
+    const file = getGrowthFile(fileId);
+    const mimeType = file.getMimeType();
+    if (!/^image\//.test(mimeType)) {
+      throw new Error('File bukan gambar pertumbuhan.');
+    }
+    const blob = file.getBlob();
     return jsonResponse({
       ok: true,
-      mimeType: blob.getContentType(),
+      mimeType: mimeType,
       data: Utilities.base64Encode(blob.getBytes()),
     });
   } catch (error) {
@@ -141,10 +145,18 @@ function authorizeFirebaseUser(idToken) {
     response.getResponseCode() !== 200 ||
     !data.users ||
     !data.users.length ||
-    data.users[0].localId !== ADMIN_UID
+    data.users[0].localId !== getAdminUid()
   ) {
     throw new Error('Hanya admin yang boleh mengunggah foto.');
   }
+}
+
+function getAdminUid() {
+  const uid = PropertiesService.getScriptProperties().getProperty('ADMIN_UID');
+  if (!uid) {
+    throw new Error('Properti Script ADMIN_UID belum diatur.');
+  }
+  return uid;
 }
 
 function validatePayload(payload) {
@@ -187,7 +199,27 @@ function trashFile(fileId) {
   if (!fileId || !/^[a-zA-Z0-9_-]{10,}$/.test(String(fileId))) {
     throw new Error('ID file Drive tidak valid.');
   }
-  DriveApp.getFileById(String(fileId)).setTrashed(true);
+  getGrowthFile(fileId).setTrashed(true);
+}
+
+function getGrowthFile(fileId) {
+  const file = DriveApp.getFileById(String(fileId));
+  const queue = [];
+  const seen = {};
+  const parents = file.getParents();
+  while (parents.hasNext()) queue.push(parents.next());
+
+  while (queue.length) {
+    const folder = queue.shift();
+    const folderId = folder.getId();
+    if (folderId === FOLDER_ID) return file;
+    if (seen[folderId]) continue;
+    seen[folderId] = true;
+    const ancestors = folder.getParents();
+    while (ancestors.hasNext()) queue.push(ancestors.next());
+  }
+
+  throw new Error('File bukan bagian dari folder pertumbuhan.');
 }
 
 function findOrCreateFolder(parent, name) {

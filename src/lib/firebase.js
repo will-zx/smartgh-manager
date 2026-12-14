@@ -1,7 +1,6 @@
 import {
   DB_URL,
   firebaseConfig,
-  ADMIN_UID,
   ADMIN_EMAIL,
   PLANT_GROWTH_SCRIPT_URL,
 } from '../config.js';
@@ -38,7 +37,7 @@ let session = readStored();
 export const getSession = () => session;
 
 export const isAdminSession = (s = session) =>
-  !!s && (ADMIN_UID ? s.uid === ADMIN_UID : s.email === ADMIN_EMAIL);
+  !!s && s.email?.toLowerCase() === ADMIN_EMAIL?.toLowerCase();
 
 function authMessage(code) {
   switch (code) {

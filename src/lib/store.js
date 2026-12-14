@@ -1,7 +1,6 @@
 import { computed, reactive } from 'vue';
 import {
   ADMIN_EMAIL,
-  ADMIN_UID,
   CMD_TIMEOUT_MS,
   findPhasePreset,
   KC_TARGET_MAX,
@@ -1022,4 +1021,4 @@ export function dispose() {
   document.removeEventListener('visibilitychange', onVisibility);
 }
 
-export { ADMIN_EMAIL, ADMIN_UID, ACT_NAMES, VPD_TARGET_MIN, VPD_TARGET_MAX };
+export { ADMIN_EMAIL, ACT_NAMES, VPD_TARGET_MIN, VPD_TARGET_MAX };

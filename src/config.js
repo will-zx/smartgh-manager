@@ -13,9 +13,6 @@ export const ZONES = runtime.ZONES || [
   { id: 'esp32-gh-02', name: 'Greenhouse 2' },
 ];
 
-export const ADMIN_UID =
-  runtime.ADMIN_UID || 'QpW484FycYRnq5S5rzNpON297F83';
-
 export const ADMIN_EMAIL =
   runtime.ADMIN_EMAIL || 'mr.pman@mail.unnes.ac.id';
 

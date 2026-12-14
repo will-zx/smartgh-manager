@@ -4,7 +4,7 @@
       "$zone": {
         "sensor_logs": {
           ".read": true,
-          ".write": "($zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2') || ($zone === 'esp32-gh-02' && auth.uid === '1hpAlorKHzWDUD5DILRtKVFQLSe2')",
+          ".write": "($zone === 'esp32-gh-01' && auth.uid === 'DEVICE_UID_01') || ($zone === 'esp32-gh-02' && auth.uid === 'DEVICE_UID_02')",
           "$log": {
             ".validate": "newData.hasChildren(['device']) && newData.child('device').isString() && newData.child('device').val() === $zone && newData.child('device').val().length <= 40 && (!newData.child('ts').exists() || newData.child('ts').isNumber()) && (!newData.child('misting').exists() || newData.child('misting').isBoolean()) && (!newData.child('irigasi').exists() || newData.child('irigasi').isBoolean()) && (!newData.child('manual_mode').exists() || newData.child('manual_mode').isBoolean()) && (!newData.child('fase_aktif').exists() || newData.child('fase_aktif').isBoolean()) && (!newData.child('time_synced').exists() || newData.child('time_synced').isBoolean()) && (!newData.child('fase').exists() || newData.child('fase').isString()) && (!newData.child('vpd_target').exists() || newData.child('vpd_target').isNumber()) && (!newData.child('fase_durasi_s').exists() || newData.child('fase_durasi_s').isNumber()) && (!newData.child('fase_elapsed_s').exists() || newData.child('fase_elapsed_s').isNumber()) && (!newData.child('fase_sisa_s').exists() || newData.child('fase_sisa_s').isNumber()) && (!newData.child('kc_aktif').exists() || (newData.child('kc_aktif').isNumber() && newData.child('kc_aktif').val() >= 0 && newData.child('kc_aktif').val() <= 2)) && (!newData.child('irigasi_phase').exists() || newData.child('irigasi_phase').isString()) && (!newData.child('irigasi_result').exists() || newData.child('irigasi_result').isString()) && (!newData.child('irigasi_alasan_tahan').exists() || newData.child('irigasi_alasan_tahan').isString()) && (!newData.child('irigasi_target_ml').exists() || newData.child('irigasi_target_ml').isNumber()) && (!newData.child('irigasi_phase_duration_ms').exists() || newData.child('irigasi_phase_duration_ms').isNumber()) && (!newData.child('irigasi_estimated_ml').exists() || newData.child('irigasi_estimated_ml').isNumber()) && (!newData.child('irigasi_fill_duration_ms').exists() || newData.child('irigasi_fill_duration_ms').isNumber()) && (!newData.child('irigasi_dist_duration_ms').exists() || newData.child('irigasi_dist_duration_ms').isNumber()) && (!newData.child('irigasi_dosis_ml').exists() || newData.child('irigasi_dosis_ml').isNumber()) && (!newData.child('irigasi_durasi_ms').exists() || newData.child('irigasi_durasi_ms').isNumber()) && (!newData.child('irigasi_anggaran_ml').exists() || newData.child('irigasi_anggaran_ml').isNumber()) && (!newData.child('irigasi_terpakai_ml').exists() || newData.child('irigasi_terpakai_ml').isNumber()) && (!newData.child('irigasi_jeda_menit').exists() || newData.child('irigasi_jeda_menit').isNumber())"
           }
@@ -14,7 +14,7 @@
           "$plant": {
             ".validate": "$plant === 'plant-1' || $plant === 'plant-2' || $plant === 'plant-3' || $plant === 'plant-4' || $plant === 'plant-5' || $plant === 'plant-6'",
             "$week": {
-              ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'",
+              ".write": "auth.uid === 'ADMIN_UID'",
               ".validate": "newData.hasChildren(['date', 'photo_url', 'drive_file_id', 'created_at']) && newData.child('date').isString() && newData.child('date').val().length === 10 && newData.child('photo_url').isString() && newData.child('photo_url').val().length <= 500 && newData.child('drive_file_id').isString() && newData.child('drive_file_id').val().length <= 100 && newData.child('created_at').isNumber() && (!newData.child('photo_thumbnail_url').exists() || (newData.child('photo_thumbnail_url').isString() && newData.child('photo_thumbnail_url').val().length <= 500)) && (!newData.child('height_cm').exists() || (newData.child('height_cm').isNumber() && newData.child('height_cm').val() >= 0)) && (!newData.child('diameter_stem_mm').exists() || (newData.child('diameter_stem_mm').isNumber() && newData.child('diameter_stem_mm').val() >= 0)) && (!newData.child('leaf_count').exists() || (newData.child('leaf_count').isNumber() && newData.child('leaf_count').val() >= 0)) && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 300))"
             }
           }
@@ -23,17 +23,17 @@
     },
     "commands": {
       "$zone": {
-        ".read": "($zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2') || ($zone === 'esp32-gh-02' && auth.uid === '1hpAlorKHzWDUD5DILRtKVFQLSe2')",
-        ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'",
+        ".read": "($zone === 'esp32-gh-01' && auth.uid === 'DEVICE_UID_01') || ($zone === 'esp32-gh-02' && auth.uid === 'DEVICE_UID_02')",
+        ".write": "auth.uid === 'ADMIN_UID'",
         "$cmd": {
-          ".write": "((($zone === 'esp32-gh-01' && auth.uid === 'p1Q4MrmL2ROBqoZh6UujwJHSIfW2') || ($zone === 'esp32-gh-02' && auth.uid === '1hpAlorKHzWDUD5DILRtKVFQLSe2')) && !newData.exists())",
+          ".write": "((($zone === 'esp32-gh-01' && auth.uid === 'DEVICE_UID_01') || ($zone === 'esp32-gh-02' && auth.uid === 'DEVICE_UID_02')) && !newData.exists())",
           ".validate": "newData.hasChildren(['action']) && newData.child('action').isString() && newData.child('action').val().length <= 20 && (newData.child('action').val() !== 'set_kc' || (newData.child('value').isNumber() && newData.child('value').val() >= 0 && newData.child('value').val() <= 2))"
         }
       }
     },
     "labels": {
       ".read": true,
-      ".write": "auth.uid === 'QpW484FycYRnq5S5rzNpON297F83'",
+      ".write": "auth.uid === 'ADMIN_UID'",
       "$id": {
         ".validate": "newData.isString() && newData.val().length <= 40"
       }
