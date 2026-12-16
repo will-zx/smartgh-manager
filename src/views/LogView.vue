@@ -201,7 +201,7 @@ function statusTone(row) {
                   class="pill pill-level-mid ml-1"
                   title="Irigasi otomatis dimatikan di perangkat"
                 >
-                  IRRIGOFF
+                  IRIGOFF
                 </span>
               </td>
             </tr>

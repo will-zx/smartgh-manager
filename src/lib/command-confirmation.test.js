@@ -139,3 +139,77 @@ test('confirms blower duty from the executed level', () => {
   assert.equal(isCommandConfirmed(command, row), true);
   assert.equal(isCommandConfirmed(command, { ...row, blowerLevel: 0.4 }), false);
 });
+
+test('confirms independent blower_in and blower_out duty commands', () => {
+  const row = {
+    ...baseRow,
+    override: {
+      ...baseRow.override,
+      blowerIn: 'on',
+      blowerOut: 'off',
+    },
+    blowerIn: true,
+    blowerOut: false,
+    blowerInLevel: 0.8,
+    blowerOutLevel: 0,
+  };
+
+  assert.equal(
+    isCommandConfirmed(
+      {
+        action: 'set_blower_in_duty',
+        value: 80,
+        baselineLogKey: '-Oexample-old',
+        baselineLogTs: baseRow.ts - 20,
+      },
+      row,
+    ),
+    true,
+  );
+  assert.equal(
+    isCommandConfirmed(
+      {
+        action: 'set_blower_out_duty',
+        value: 0,
+        baselineLogKey: '-Oexample-old',
+        baselineLogTs: baseRow.ts - 20,
+      },
+      row,
+    ),
+    true,
+  );
+  assert.equal(
+    isCommandConfirmed(
+      {
+        action: 'blower_in',
+        value: false,
+        mode: 'auto',
+        baselineLogKey: '-Oexample-old',
+        baselineLogTs: baseRow.ts - 20,
+      },
+      { ...row, override: { ...row.override, blowerIn: 'auto' } },
+    ),
+    true,
+  );
+  assert.equal(
+    isCommandConfirmed(
+      {
+        action: 'auto',
+        value: true,
+        baselineLogKey: '-Oexample-old',
+        baselineLogTs: baseRow.ts - 20,
+      },
+      {
+        ...row,
+        override: {
+          mist: 'auto',
+          irigasi: 'auto',
+          blower: 'auto',
+          blowerIn: 'auto',
+          blowerOut: 'auto',
+        },
+      },
+    ),
+    true,
+  );
+});

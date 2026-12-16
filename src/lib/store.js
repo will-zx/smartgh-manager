@@ -36,7 +36,13 @@ import {
 import { isCommandConfirmed } from './command-confirmation.js';
 
 const THEME_KEY = 'smartgh.theme';
-const ACT_NAMES = { mist: 'Misting', irigasi: 'Irigasi', blower: 'Blower' };
+const ACT_NAMES = {
+  mist: 'Misting',
+  irigasi: 'Irigasi',
+  blower: 'Blower',
+  blower_in: 'Blower IN',
+  blower_out: 'Blower OUT',
+};
 
 function initialTheme() {
   try {
@@ -137,17 +143,32 @@ export function normLog(src, key) {
   const raw = src || {};
   const statusRaw = typeof raw.status_sistem === 'string' ? raw.status_sistem : '';
   const cleanStatus = statusRaw
-    .replace(/\s*\b(SOILERR|NOSYNC|IRRIGOFF)\b/g, '')
+    .replace(/\s*\b(SOILERR|NOSYNC|IRRIG?OFF)\b/g, '')
     .trim();
   const hasTs = typeof raw.ts === 'number' && raw.ts >= 100000;
   const synced = hasTs && raw.time_synced !== false;
   const level = numOrNull(raw.blower_level);
+  const blowerInLevel = numOrNull(raw.blower_in_level) ?? level;
+  const blowerOutLevel = numOrNull(raw.blower_out_level) ?? level;
   const etc = numOrNull(raw.etc ?? raw.et0);
   const soil = numOrNull(raw.soil);
   const soil2 = numOrNull(raw.soil2);
   const soil3 = numOrNull(raw.soil3);
   const soilN =
     numOrNull(raw.soil_n) ?? [soil, soil2, soil3].filter((v) => v !== null).length;
+
+  const blowerInOn =
+    blowerInLevel !== null
+      ? blowerInLevel > 0
+      : statusRaw.includes('BlnIN') || statusRaw.includes('BLOWER');
+  const blowerOutOn =
+    blowerOutLevel !== null
+      ? blowerOutLevel > 0
+      : statusRaw.includes('BlnOUT') || statusRaw.includes('BLOWER');
+  const blowerOn =
+    level !== null
+      ? level > 0
+      : blowerInOn || blowerOutOn;
 
   const row = {
     _key: key,
@@ -167,9 +188,13 @@ export function normLog(src, key) {
     tmean: numOrNull(raw.tmean_c),
     tmeanFallback: raw.tmean_fallback === true,
     blowerLevel: level,
+    blowerInLevel,
+    blowerOutLevel,
     misting: typeof raw.misting === 'boolean' ? raw.misting : statusRaw.includes('MISTING'),
     irigasi: typeof raw.irigasi === 'boolean' ? raw.irigasi : statusRaw.includes('IRIGASI'),
-    blower: level !== null ? level > 0 : statusRaw.includes('BLOWER'),
+    blower: blowerOn,
+    blowerIn: blowerInOn,
+    blowerOut: blowerOutOn,
     status: cleanStatus || null,
     statusRaw,
     manual: raw.manual_mode === true,
@@ -177,17 +202,21 @@ export function normLog(src, key) {
       mist: boolOrNull(raw.fuzzy_mist),
       irigasi: boolOrNull(raw.fuzzy_irigasi),
       blower: boolOrNull(raw.fuzzy_blower),
+      blowerIn: boolOrNull(raw.fuzzy_blower_in) ?? boolOrNull(raw.fuzzy_blower),
+      blowerOut: boolOrNull(raw.fuzzy_blower_out) ?? boolOrNull(raw.fuzzy_blower),
     },
     ovLeft: {
       mist: numOrNull(raw.mist_ov_sisa_s),
       irigasi: numOrNull(raw.irig_ov_sisa_s),
       blower: numOrNull(raw.blower_ov_sisa_s),
+      blowerIn: numOrNull(raw.blower_in_ov_sisa_s) ?? numOrNull(raw.blower_ov_sisa_s),
+      blowerOut: numOrNull(raw.blower_out_ov_sisa_s) ?? numOrNull(raw.blower_ov_sisa_s),
     },
     flags: {
       sensorError: /sensor error/i.test(statusRaw),
       soilErr: statusRaw.includes('SOILERR'),
       noSync: statusRaw.includes('NOSYNC') || !synced,
-      irrigOff: statusRaw.includes('IRRIGOFF'),
+      irrigOff: /\bIRRIG?OFF\b/.test(statusRaw),
     },
     phase: {
       name: typeof raw.fase === 'string' ? raw.fase : null,
@@ -201,9 +230,14 @@ export function normLog(src, key) {
     irrigation: {
       doseMl: numOrNull(raw.irigasi_dosis_ml),
       doseMs: numOrNull(raw.irigasi_durasi_ms),
+      pumpDurationMs: numOrNull(raw.irigasi_pump_duration_ms),
       budgetMl: numOrNull(raw.irigasi_anggaran_ml),
       usedMl: numOrNull(raw.irigasi_terpakai_ml),
       intervalMin: numOrNull(raw.irigasi_jeda_menit),
+      cyclesPerDay: numOrNull(raw.irigasi_siklus_hari),
+      maxDosePerCycleMl: numOrNull(raw.irigasi_pagu_siklus_ml),
+      phase: typeof raw.irigasi_phase === 'string' ? raw.irigasi_phase : null,
+      result: typeof raw.irigasi_result === 'string' ? raw.irigasi_result : null,
       holdReason:
         typeof raw.irigasi_alasan_tahan === 'string'
           ? raw.irigasi_alasan_tahan
@@ -211,10 +245,13 @@ export function normLog(src, key) {
     },
   };
 
+  const blowerOv = overrideState(raw, 'blower_ov', row.blower);
   row.override = {
     mist: overrideState(raw, 'mist_ov', row.misting),
     irigasi: overrideState(raw, 'irig_ov', row.irigasi),
-    blower: overrideState(raw, 'blower_ov', row.blower),
+    blower: blowerOv,
+    blowerIn: 'blower_in_ov' in raw ? overrideState(raw, 'blower_in_ov', row.blowerIn) : blowerOv,
+    blowerOut: 'blower_out_ov' in raw ? overrideState(raw, 'blower_out_ov', row.blowerOut) : blowerOv,
   };
   return row;
 }
@@ -329,6 +366,9 @@ export const water = computed(() => {
     usedMl: ig.usedMl,
     doseMl: ig.doseMl,
     remainingMl,
+    cyclesPerDay: ig.cyclesPerDay,
+    maxDosePerCycleMl: ig.maxDosePerCycleMl,
+    intervalMin: ig.intervalMin,
   };
 });
 
@@ -399,8 +439,12 @@ export const actuators = computed(() => {
       mist: false,
       irigasi: false,
       blower: false,
+      blowerIn: false,
+      blowerOut: false,
       level: null,
-      fuzzy: { mist: null, irigasi: null, blower: null },
+      blowerInLevel: null,
+      blowerOutLevel: null,
+      fuzzy: { mist: null, irigasi: null, blower: null, blowerIn: null, blowerOut: null },
       flags: null,
     };
   }
@@ -408,17 +452,23 @@ export const actuators = computed(() => {
     mist: d.misting,
     irigasi: d.irigasi,
     blower: d.blower,
+    blowerIn: d.blowerIn,
+    blowerOut: d.blowerOut,
     level: d.blowerLevel,
+    blowerInLevel: d.blowerInLevel,
+    blowerOutLevel: d.blowerOutLevel,
     fuzzy: d.fuzzy,
     flags: d.flags,
   };
 });
 
 export const actuatorModes = computed(() => {
-  if (!state.lastData) return { mist: 'auto', irigasi: 'auto', blower: 'auto' };
+  if (!state.lastData) {
+    return { mist: 'auto', irigasi: 'auto', blower: 'auto', blowerIn: 'auto', blowerOut: 'auto' };
+  }
   const modes = { ...state.lastData.override };
   const ig = state.lastData.irrigation;
-  if (modes.irigasi === 'manual' && ig?.holdReason && !state.lastData.irigasi) {
+  if (modes.irigasi === 'on' && ig?.holdReason && !state.lastData.irigasi) {
     modes.irigasi = 'auto';
   }
   return modes;
@@ -426,7 +476,7 @@ export const actuatorModes = computed(() => {
 
 export const overrideSeconds = computed(() => {
   void state.now;
-  const out = { mist: 0, irigasi: 0, blower: 0 };
+  const out = { mist: 0, irigasi: 0, blower: 0, blowerIn: 0, blowerOut: 0 };
   const d = state.lastData;
   if (!d) return out;
   const since = Math.max(0, Math.floor((Date.now() - lastDataAt) / 1000));
@@ -513,6 +563,8 @@ async function pollLatestForConfirmation() {
 function cmdLabel(cmd) {
   if (cmd.action === 'auto') return 'Kembali ke Auto';
   if (cmd.action === 'set_blower_duty') return `Duty blower ${Math.round(Number(cmd.value))}%`;
+  if (cmd.action === 'set_blower_in_duty') return `Duty blower IN ${Math.round(Number(cmd.value))}%`;
+  if (cmd.action === 'set_blower_out_duty') return `Duty blower OUT ${Math.round(Number(cmd.value))}%`;
   if (cmd.action === 'set_vpd') return 'Target VPD';
   if (cmd.action === 'set_fase') return cmd.value ? 'Nama fase' : 'Nonaktifkan setpoint';
   if (cmd.action === 'set_durasi') return 'Durasi fase';
@@ -616,19 +668,39 @@ export function onSwitch(action, mode) {
   sendCommand(action, mode === 'on', { mode });
 }
 
-export function setBlowerDuty(value) {
+export function setBlowerDuty(value, target = 'blower') {
+  const actionMap = {
+    blower: 'set_blower_duty',
+    blower_in: 'set_blower_in_duty',
+    blower_out: 'set_blower_out_duty',
+  };
+  const labelMap = {
+    blower: 'Duty blower',
+    blower_in: 'Duty blower IN',
+    blower_out: 'Duty blower OUT',
+  };
+  const action = actionMap[target] || 'set_blower_duty';
+  const label = labelMap[target] || 'Duty blower';
   if (value === '' || value === null || value === undefined) {
-    state.cmdError = 'Duty blower wajib diisi (0-100%).';
+    state.cmdError = `${label} wajib diisi (20-100%).`;
     state.cmdAt = Date.now();
     return;
   }
   const n = Number(value);
-  if (!Number.isFinite(n) || n < 0 || n > 100) {
-    state.cmdError = 'Duty blower harus angka 0-100%.';
+  if (!Number.isFinite(n) || n < 20 || n > 100) {
+    state.cmdError = `${label} harus angka 20-100%.`;
     state.cmdAt = Date.now();
     return;
   }
-  sendCommand('set_blower_duty', Math.round(n));
+  sendCommand(action, Math.round(n));
+}
+
+export function setBlowerInDuty(value) {
+  setBlowerDuty(value, 'blower_in');
+}
+
+export function setBlowerOutDuty(value) {
+  setBlowerDuty(value, 'blower_out');
 }
 
 export function releaseAll() {
@@ -818,6 +890,10 @@ export function exportCsv() {
     'tanah_pct',
     'vpd_kPa',
     'etc_mm_hari',
+    'blower_in_pct',
+    'blower_out_pct',
+    'irigasi_siklus_hari',
+    'irigasi_pagu_siklus_ml',
     'status',
     'manual_mode',
     'fase',
@@ -836,6 +912,10 @@ export function exportCsv() {
       row.soil,
       row.vpd,
       row.etc,
+      row.blowerInLevel != null ? Math.round(row.blowerInLevel * 100) : '',
+      row.blowerOutLevel != null ? Math.round(row.blowerOutLevel * 100) : '',
+      row.irrigation?.cyclesPerDay ?? '',
+      row.irrigation?.maxDosePerCycleMl ?? '',
       row.statusRaw,
       row.manual ? 'YA' : 'TIDAK',
       row.phase.name,

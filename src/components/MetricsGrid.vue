@@ -33,6 +33,15 @@ const cyclesLeft = computed(() => {
   const n = Math.floor(w.remainingMl / w.doseMl);
   return n >= 1 ? `≈${n} siklus lagi` : 'Sisa kurang dari 1 siklus';
 });
+
+const scheduleHint = computed(() => {
+  const w = water.value;
+  if (!w) return null;
+  const parts = [];
+  if (w.cyclesPerDay) parts.push(`${w.cyclesPerDay} siklus/hari`);
+  if (w.maxDosePerCycleMl) parts.push(`pagu ${fmtMl(w.maxDosePerCycleMl)}/siklus`);
+  return parts.length ? parts.join(' · ') : null;
+});
 </script>
 
 <template>
@@ -49,6 +58,9 @@ const cyclesLeft = computed(() => {
           <h2 class="text-[11px] font-bold uppercase tracking-[0.09em] text-muted">
             Anggaran &amp; pemakaian air harian
           </h2>
+          <span v-if="scheduleHint" class="text-[10.5px] font-medium text-muted">
+            {{ scheduleHint }}
+          </span>
         </div>
 
         <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-3">

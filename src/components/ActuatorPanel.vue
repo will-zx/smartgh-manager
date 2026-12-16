@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, reactive } from 'vue';
 import Icon from './Icon.vue';
 import {
   actuatorModes,
@@ -14,10 +14,13 @@ import {
 
 const a = computed(() => actuators.value);
 const modes = computed(() => actuatorModes.value);
-const blowerDuty = ref('');
+const blowerDutyInputs = reactive({
+  blower_in: '',
+  blower_out: '',
+});
 
-function submitBlowerDuty() {
-  setBlowerDuty(blowerDuty.value);
+function submitBlowerDuty(target) {
+  setBlowerDuty(blowerDutyInputs[target], target);
 }
 
 const irrigation = computed(() => state.lastData?.irrigation || null);
@@ -27,13 +30,19 @@ const irrigationLine = computed(() => {
   if (!ig) return null;
   const parts = [];
   if (ig.doseMs) parts.push(`${Math.round(ig.doseMs / 1000)} s pompa`);
-  if (ig.intervalMin) parts.push(`jeda min ${Math.round(ig.intervalMin / 60)} jam`);
+  if (ig.cyclesPerDay) parts.push(`${ig.cyclesPerDay} siklus/hari`);
+  if (ig.maxDosePerCycleMl) parts.push(`pagu ${Math.round(ig.maxDosePerCycleMl)} mL`);
+  if (ig.intervalMin) {
+    const hrs = ig.intervalMin / 60;
+    parts.push(`jeda min ${hrs >= 1 ? `${hrs.toFixed(hrs % 1 ? 1 : 0)} jam` : `${Math.round(ig.intervalMin)} mnt`}`);
+  }
   return parts.length ? parts.join(' · ') : null;
 });
 
 const items = computed(() => [
   {
     key: 'mist',
+    cmdKey: 'mist',
     label: 'Misting',
     icon: 'mist',
     on: a.value.mist,
@@ -41,20 +50,40 @@ const items = computed(() => [
   },
   {
     key: 'irigasi',
+    cmdKey: 'irigasi',
     label: 'Irigasi',
     icon: 'water',
     on: a.value.irigasi,
     fuzzy: a.value.fuzzy.irigasi,
   },
   {
-    key: 'blower',
-    label: 'Blower',
+    key: 'blowerIn',
+    cmdKey: 'blower_in',
+    label: 'Blower IN',
     icon: 'fan',
-    on: a.value.blower,
-    fuzzy: a.value.fuzzy.blower,
-    duty: a.value.level,
+    on: a.value.blowerIn,
+    fuzzy: a.value.fuzzy.blowerIn,
+    duty: a.value.blowerInLevel,
+    isBlower: true,
+  },
+  {
+    key: 'blowerOut',
+    cmdKey: 'blower_out',
+    label: 'Blower OUT',
+    icon: 'fan',
+    on: a.value.blowerOut,
+    fuzzy: a.value.fuzzy.blowerOut,
+    duty: a.value.blowerOutLevel,
+    isBlower: true,
   },
 ]);
+
+function itemSubtext(it) {
+  const parts = [];
+  if (it.duty != null) parts.push(`Duty ${Math.round(it.duty * 100)}%`);
+  parts.push(it.fuzzy === null ? 'Fuzzy belum tersedia' : `Fuzzy ${it.fuzzy ? 'ON' : 'OFF'}`);
+  return parts.join(' · ');
+}
 
 const MODES = [
   { value: 'off', label: 'OFF', active: 'seg-btn-off' },
@@ -135,39 +164,49 @@ function actualStatus(item) {
           <div class="min-w-0">
             <h3 class="truncate text-[12px] font-bold text-ink">{{ it.label }}</h3>
             <p class="truncate text-[10px] text-muted">
-              {{ it.duty != null ? `Duty ${Math.round(it.duty * 100)}%` : it.fuzzy === null ? 'Fuzzy belum tersedia' : `Fuzzy ${it.fuzzy ? 'ON' : 'OFF'}` }}
+              {{ itemSubtext(it) }}
             </p>
           </div>
         </div>
 
         <div class="col-span-2 md:col-span-1">
           <form
-            v-if="state.isAdmin && it.key === 'blower'"
-            class="flex items-center gap-2"
-            @submit.prevent="submitBlowerDuty"
+            v-if="state.isAdmin && it.isBlower"
+            class="flex items-center gap-1.5"
+            @submit.prevent="submitBlowerDuty(it.cmdKey)"
           >
+            <button
+              class="btn shrink-0 px-2 py-1.5 text-[10px]"
+              :class="modes[it.key] === 'off' ? 'bg-danger-soft text-danger ring-1 ring-danger-line' : ''"
+              type="button"
+              :title="`Matikan ${it.label}`"
+              :aria-pressed="modes[it.key] === 'off'"
+              @click="onSwitch(it.cmdKey, 'off')"
+            >
+              OFF
+            </button>
             <input
-              v-model="blowerDuty"
+              v-model="blowerDutyInputs[it.cmdKey]"
               class="input min-w-0 flex-1 py-1.5 text-center text-[11px]"
               type="number"
               inputmode="numeric"
-              min="0"
+              min="20"
               max="100"
               step="1"
-              placeholder="Duty 0-100"
-              title="0 = mati; di bawah 20% dijalankan pada duty minimum 20%"
-              aria-label="Duty blower dalam persen"
+              placeholder="Duty 20-100"
+              title="Duty minimum 20% hingga 100% (gunakan tombol OFF untuk mematikan)"
+              :aria-label="`Duty ${it.label} dalam persen`"
             />
             <button class="btn btn-primary shrink-0 px-2.5 py-1.5 text-[10px]" type="submit">
               Set
             </button>
             <button
               class="btn shrink-0 px-2.5 py-1.5 text-[10px]"
-              :class="modes.blower === 'auto' ? 'bg-primary-soft text-primary-dark ring-1 ring-primary-line' : ''"
+              :class="modes[it.key] === 'auto' ? 'bg-primary-soft text-primary-dark ring-1 ring-primary-line' : ''"
               type="button"
-              title="Blower ikut keputusan fuzzy"
-              :aria-pressed="modes.blower === 'auto'"
-              @click="onSwitch('blower', 'auto')"
+              :title="`${it.label} ikut keputusan fuzzy`"
+              :aria-pressed="modes[it.key] === 'auto'"
+              @click="onSwitch(it.cmdKey, 'auto')"
             >
               AUTO
             </button>
@@ -181,7 +220,7 @@ function actualStatus(item) {
               :class="modes[it.key] === m.value ? m.active : ''"
               :aria-pressed="modes[it.key] === m.value"
               :title="`${it.label}: ${m.value === 'auto' ? 'ikut fuzzy' : m.value === 'on' ? 'paksa nyala' : 'paksa mati'}`"
-              @click="onSwitch(it.key, m.value)"
+              @click="onSwitch(it.cmdKey, m.value)"
             >
               {{ m.label }}
             </button>
