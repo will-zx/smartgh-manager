@@ -1,18 +1,23 @@
 <script setup>
 import { computed } from 'vue';
 import Icon from './Icon.vue';
-import { ageText, isStale, state } from '../lib/store.js';
+import { age, ageText, isStale, state } from '../lib/store.js';
 
 // Status pembacaan dan fase dipakai di header (layar lebar) dan
 // di atas kartu metrik (layar sempit) — jangan tampilkan keduanya sekaligus.
 const connection = computed(() => {
   if (!state.online) {
-    return { text: 'Gagal memperbarui data', cls: 'pill-danger', dot: 'bg-danger' };
+    return { text: 'Gagal memperbarui data', cls: 'pill-level-critical', dot: 'pill-dot-critical' };
   }
   if (isStale.value) {
-    return { text: `Data basi · ${ageText.value} lalu`, cls: 'pill-warn', dot: 'bg-warn' };
+    const critical = age.value > 86400;
+    return {
+      text: `Data basi · ${ageText.value} lalu`,
+      cls: critical ? 'pill-level-critical' : 'pill-level-mid',
+      dot: critical ? 'pill-dot-critical' : 'pill-dot-mid',
+    };
   }
-  return { text: `Data terbaru · ${ageText.value} lalu`, cls: 'pill-on', dot: 'bg-primary' };
+  return { text: `Data terbaru · ${ageText.value} lalu`, cls: 'pill-level-safe', dot: 'pill-dot-safe' };
 });
 
 </script>

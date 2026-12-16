@@ -24,7 +24,7 @@ const initial = computed(() => (state.session?.email || '?').charAt(0).toUpperCa
 
 const navItems = [
   { to: '/', name: 'dashboard', label: 'Dashboard' },
-  { to: '/setpoint', name: 'setpoint', label: 'Kendali & Pertumbuhan' },
+  { to: '/setpoint', name: 'setpoint', label: 'Setpoint', ariaLabel: 'Setpoint · Kendali & Pertumbuhan' },
   { to: '/log', name: 'log', label: 'Log Sensor' },
 ];
 
@@ -74,26 +74,31 @@ onUnmounted(() => {
   <div class="min-h-screen">
     <a class="skip-link" href="#main-content">Lewati ke konten</a>
     <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
-      <div class="mx-auto flex min-h-[64px] max-w-[1520px] flex-wrap items-center gap-1 px-3 py-2 sm:gap-2 sm:px-6 sm:py-0 xl:gap-5 lg:px-8">
+      <div class="mx-auto flex min-h-[64px] max-w-[1520px] flex-wrap items-center gap-x-1.5 gap-y-0 px-3 pt-2.5 pb-0 sm:gap-x-2 sm:px-6 md:flex-nowrap md:gap-3.5 md:py-0 lg:gap-4 lg:px-8">
         <RouterLink to="/" class="shrink-0 whitespace-nowrap text-[15px] font-bold tracking-[-0.02em] text-ink sm:text-[17px]" aria-label="Beranda">
           Kondisi Greenhouse
         </RouterLink>
-        <nav aria-label="Navigasi utama" class="order-last -mx-3 flex basis-[calc(100%+1.5rem)] items-center gap-0.5 overflow-x-auto border-t border-line px-3 pt-1.5 pb-0.5 sm:-mx-6 sm:basis-[calc(100%+3rem)] sm:px-6 xl:order-none xl:mx-0 xl:min-w-0 xl:flex-1 xl:basis-auto xl:border-0 xl:px-0 xl:pt-0">
-        <RouterLink
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="top-nav-link"
-          :aria-current="route.name === item.name ? 'page' : undefined"
-          @click="closeMenus"
+        <span class="hidden h-5 w-px shrink-0 bg-line md:block" aria-hidden="true" />
+        <nav
+          aria-label="Navigasi utama"
+          class="page-switcher order-last -mx-3 mt-2.5 flex basis-[calc(100%+1.5rem)] items-stretch gap-1 border-t border-line/80 px-3 sm:-mx-6 sm:basis-[calc(100%+3rem)] sm:px-6 md:order-none md:mx-0 md:mt-0 md:w-auto md:flex-none md:basis-auto md:self-stretch md:border-t-0 md:px-0"
         >
-          {{ item.label }}
-        </RouterLink>
+          <RouterLink
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            class="page-switcher-link"
+            :aria-label="item.ariaLabel || item.label"
+            :aria-current="route.name === item.name ? 'page' : undefined"
+            @click="closeMenus"
+          >
+            <span class="page-switcher-label">{{ item.label }}</span>
+          </RouterLink>
         </nav>
-        <div class="hidden shrink-0 items-center gap-2 xl:flex">
+        <div class="hidden shrink-0 items-center gap-2 xl:ml-auto xl:flex">
           <StatusPills />
         </div>
-        <div class="ml-auto flex min-w-0 items-center gap-1 sm:gap-2 xl:ml-0 xl:shrink-0">
+        <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2 md:flex-none xl:ml-0 xl:shrink-0">
           <button
             class="zone-select"
             type="button"
@@ -132,7 +137,11 @@ onUnmounted(() => {
     </header>
 
     <main id="main-content" tabindex="-1" class="mx-auto max-w-[1520px] px-4 pb-12 pt-7 sm:px-6 lg:px-8">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <Transition name="page-content" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </Transition>
+      </RouterView>
     </main>
 
     <LoginModal />

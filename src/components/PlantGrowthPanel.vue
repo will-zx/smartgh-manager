@@ -37,8 +37,6 @@ const METRICS = [
   { key: 'diameter_stem_mm', label: 'Diameter batang', unit: 'mm', step: 0.01 },
   { key: 'leaf_count', label: 'Jumlah daun', unit: 'daun', step: 1 },
 ];
-const CHART_COLORS = ['#2457d6', '#c65d2e', '#758c42', '#a87f0a', '#0e7c86', '#8b5cf6'];
-
 const today = () => new Date().toISOString().slice(0, 10);
 const rows = ref({});
 const selectedMetric = ref('height_cm');
@@ -50,7 +48,7 @@ const notice = ref('');
 const photoSources = ref({});
 let growthChart = null;
 const PHOTO_PLACEHOLDER =
-  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128"%3E%3Crect width="128" height="128" fill="%23eeefeb"/%3E%3Cpath d="M36 82l18-22 13 15 8-9 17 16" fill="none" stroke="%2378838a" stroke-width="5"/%3E%3Ccircle cx="83" cy="42" r="8" fill="%2378838a"/%3E%3C/svg%3E';
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128"%3E%3Crect width="128" height="128" fill="oklch(0.94%200.008%20255)"/%3E%3Cpath d="M36 82l18-22 13 15 8-9 17 16" fill="none" stroke="oklch(0.53%200.022%20260)" stroke-width="5"/%3E%3Ccircle cx="83" cy="42" r="8" fill="oklch(0.53%200.022%20260)"/%3E%3C/svg%3E';
 
 function freshForm() {
   return {
@@ -233,8 +231,8 @@ function applyChartData() {
         const value = byDate[date]?.[metric.key];
         return typeof value === 'number' ? value : null;
       }),
-      borderColor: CHART_COLORS[index],
-      backgroundColor: CHART_COLORS[index],
+      borderColor: cssVar(`--color-plant-${index + 1}`),
+      backgroundColor: cssVar(`--color-plant-${index + 1}`),
       pointRadius: 3,
       pointHoverRadius: 5,
       borderWidth: 2,
@@ -300,7 +298,7 @@ watch(() => state.theme, () => {
   growthChart.options.scales.y.grid.color = cssVar('--color-line');
   growthChart.options.plugins.legend.labels.color = cssVar('--color-muted');
   growthChart.options.plugins.tooltip.backgroundColor = cssVar('--color-sidebar');
-  growthChart.update('none');
+  applyChartData();
 });
 onMounted(createGrowthChart);
 onUnmounted(() => growthChart?.destroy());
@@ -329,7 +327,7 @@ onUnmounted(() => growthChart?.destroy());
     <p v-if="error" class="mt-4 rounded-xl border border-danger-line bg-danger-soft p-3 text-[11px] text-danger">
       {{ error }}
     </p>
-    <p v-if="notice" class="mt-4 rounded-xl border border-primary-line bg-primary-soft p-3 text-[11px] text-primary-dark">
+    <p v-if="notice" class="mt-4 rounded-xl border border-ok-line bg-ok-soft p-3 text-[11px] text-ok">
       {{ notice }}
     </p>
 

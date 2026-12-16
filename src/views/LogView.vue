@@ -38,6 +38,9 @@ const lastRow = computed(() =>
 
 function statusTone(row) {
   const s = (row.status || '').toLowerCase();
+  if (s.includes('kritis')) return 'pill-level-critical';
+  if (s.includes('monitor') || s.includes('warning')) return 'pill-level-mid';
+  if (s.includes('normal')) return 'pill-level-safe';
   return ['misting', 'blower', 'irigasi'].some((k) => s.includes(k))
     ? 'pill-on'
     : 'pill-off';
@@ -176,7 +179,10 @@ function statusTone(row) {
               <td class="table-cell num font-semibold text-ink">{{ fmtNum(row.humidity, 1) }}</td>
               <td class="table-cell num font-semibold text-ink">{{ fmtNum(row.soil, 0) }}</td>
               <td class="table-cell">
-                <span class="pill" :class="row.soilN === 3 ? 'probe-good' : row.soilN > 0 ? 'pill-warn' : 'pill-danger'">
+                <span
+                  class="pill"
+                  :class="row.soilN === 3 ? 'pill-level-safe' : row.soilN > 0 ? 'pill-level-mid' : 'pill-level-critical'"
+                >
                   {{ row.soilN }}/3
                 </span>
               </td>
@@ -188,11 +194,11 @@ function statusTone(row) {
               </td>
               <td class="table-cell">
                 <span class="pill" :class="statusTone(row)">{{ row.status || '—' }}</span>
-                <span v-if="row.flags.soilErr" class="pill pill-danger ml-1">SOILERR</span>
-                <span v-if="row.flags.noSync" class="pill pill-warn ml-1">NOSYNC</span>
+                <span v-if="row.flags.soilErr" class="pill pill-level-critical ml-1">SOILERR</span>
+                <span v-if="row.flags.noSync" class="pill pill-level-mid ml-1">NOSYNC</span>
                 <span
                   v-if="row.flags.irrigOff"
-                  class="pill pill-warn ml-1"
+                  class="pill pill-level-mid ml-1"
                   title="Irigasi otomatis dimatikan di perangkat"
                 >
                   IRRIGOFF
@@ -232,7 +238,7 @@ function statusTone(row) {
             :key="page"
             type="button"
             class="grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[11.5px] font-bold transition-colors"
-            :class="page === safeLogPage ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'"
+            :class="page === safeLogPage ? 'bg-primary-fill text-on-primary' : 'text-muted hover:bg-surface-2'"
             :aria-current="page === safeLogPage ? 'page' : undefined"
             @click="setLogPage(page)"
           >

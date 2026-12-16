@@ -64,7 +64,7 @@ const MODES = [
 
 const notice = computed(() => {
   if (!state.lastData) return { tone: 'warn', text: 'Status aktuator belum tersedia dari perangkat.' };
-  if (isStale.value) return { tone: 'warn', text: 'Telemetri lebih dari 5 menit; status mungkin tidak aktual.' };
+  if (isStale.value) return null;
   if (a.value.flags?.irrigOff) return { tone: 'warn', text: 'Irigasi otomatis dimatikan di perangkat. Perintah manual tetap tersedia.' };
   if (irrigation.value?.holdReason) return { tone: 'warn', text: `Siklus irigasi ditahan: ${irrigation.value.holdReason}` };
   if (state.lastData.tmeanFallback) return { tone: 'warn', text: 'ETc memakai suhu saat ini sampai Tmean 24 jam tersedia.' };
@@ -106,8 +106,9 @@ function actualStatus(item) {
     </div>
 
     <div
+      v-if="notice"
       class="mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] leading-snug"
-      :class="notice.tone === 'ok' ? 'border-primary-line bg-primary-soft text-primary-dark' : 'border-warn-line bg-warn-soft text-warn'"
+      :class="notice.tone === 'ok' ? 'border-ok-line bg-ok-soft text-ok' : 'border-warn-line bg-warn-soft text-warn'"
     >
       <Icon :name="notice.tone === 'ok' ? 'check' : 'alert'" :size="14" class="mt-0.5 shrink-0" />
       <span>{{ notice.text }}</span>
@@ -194,7 +195,7 @@ function actualStatus(item) {
           >
             <span
               class="h-2 w-2 shrink-0 rounded-full"
-              :class="!state.lastData ? 'bg-faint' : it.on ? 'bg-ok shadow-[0_0_0_3px_rgb(15_122_90/0.14)]' : 'bg-line-strong'"
+              :class="!state.lastData ? 'bg-faint' : it.on ? 'bg-ok' : 'bg-line-strong'"
             />
             {{ actualStatus(it) }}
           </span>

@@ -16,16 +16,8 @@ const stats = computed(() => {
   return [
     { label: 'Anggaran air', value: fmtMl(w.budgetMl) },
     { label: 'Terpakai hari ini', value: fmtMl(w.usedMl) },
-    { label: 'Air per siklus', value: fmtMl(w.doseMl) },
+    { label: 'Sisa air', value: fmtMl(w.remainingMl) },
   ];
-});
-
-const remaining = computed(() => {
-  const w = water.value;
-  if (!w || w.remainingMl === null) return null;
-  return w.remainingMl > 0
-    ? { text: `Sisa ${fmtMl(w.remainingMl)}`, tone: 'pill-on' }
-    : { text: 'Anggaran habis', tone: 'pill-danger' };
 });
 
 const usedPct = computed(() => {
@@ -57,7 +49,6 @@ const cyclesLeft = computed(() => {
           <h2 class="text-[11px] font-bold uppercase tracking-[0.09em] text-muted">
             Anggaran &amp; pemakaian air harian
           </h2>
-          <span v-if="remaining" class="pill" :class="remaining.tone">{{ remaining.text }}</span>
         </div>
 
         <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-3">

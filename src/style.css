@@ -3,42 +3,63 @@
 @theme {
   --font-sans: "IBM Plex Sans", sans-serif;
 
-  --color-bg: #f4f3ee;
-  --color-surface: #fffefa;
-  --color-surface-2: #eeefeb;
-  --color-line: #d9dedc;
-  --color-line-strong: #c9d0d0;
-  --color-ink: #17232d;
-  --color-muted: #64717b;
-  --color-faint: #78838a;
+  --color-bg: oklch(0.98 0.002 260);
+  --color-surface: oklch(0.998 0 0);
+  --color-surface-2: oklch(0.955 0.002 260);
+  --color-line: oklch(0.89 0.004 260);
+  --color-line-strong: oklch(0.79 0.005 260);
+  --color-ink: oklch(0.246 0.004 260);
+  --color-muted: oklch(0.495 0.005 260);
+  --color-faint: oklch(0.565 0.005 260);
 
-  --color-primary: #2457d6;
-  --color-primary-dark: #1b46b5;
-  --color-primary-soft: #e6edff;
-  --color-primary-line: #c5d3fa;
+  --color-primary: oklch(0.246 0.004 260);
+  --color-primary-dark: oklch(0.175 0.004 260);
+  --color-primary-soft: oklch(0.945 0.003 260);
+  --color-primary-line: oklch(0.703 0.006 260);
+  --color-primary-fill: oklch(0.246 0.004 260);
+  --color-primary-fill-hover: oklch(0.335 0.004 260);
+  --color-on-primary: oklch(0.998 0 0);
 
-  --color-ok: #405a2f;
-  --color-ok-soft: #e8efd9;
-  --color-warn: #8a5200;
-  --color-warn-soft: #fff8e1;
-  --color-warn-line: #ffe082;
-  --color-danger: #a63432;
-  --color-danger-soft: #fdeceb;
-  --color-danger-line: #f2c9c7;
+  --color-ok: oklch(0.46 0.132 146);
+  --color-ok-soft: oklch(0.945 0.045 146);
+  --color-ok-line: oklch(0.72 0.165 146);
+  --color-warn: oklch(0.43 0.083 86);
+  --color-warn-soft: oklch(0.955 0.065 95);
+  --color-warn-line: oklch(0.78 0.15 92);
+  --color-danger: oklch(0.49 0.187 26);
+  --color-danger-soft: oklch(0.945 0.024 25);
+  --color-danger-line: oklch(0.71 0.155 26);
+  --color-danger-fill: oklch(0.55 0.21 26);
+  --color-danger-fill-hover: oklch(0.48 0.184 26);
+  --color-on-danger: oklch(0.995 0.002 260);
 
-  --color-temp: #c65d2e;
-  --color-hum: #2457d6;
-  --color-vpd: #758c42;
-  --color-soil: #758c42;
-  --color-etc: #a87f0a;
-  --color-dose: #0e7c86;
+  --color-level-safe: oklch(0.5 0.148 145);
+  --color-level-safe-ink: oklch(0.995 0.002 260);
+  --color-level-mid: oklch(0.89 0.172 96);
+  --color-level-mid-ink: oklch(0.18 0.035 92);
+  --color-level-critical: oklch(0.56 0.214 26);
+  --color-level-critical-ink: oklch(0.995 0.002 260);
 
-  --color-sidebar: #20352b;
-  --color-sidebar-2: #2c4837;
-  --color-sidebar-line: #3a5445;
+  --color-temp: oklch(0.58 0.179 38);
+  --color-hum: oklch(0.54 0.104 232);
+  --color-vpd: oklch(0.52 0.195 302);
+  --color-soil: oklch(0.51 0.082 198);
+  --color-etc: oklch(0.5 0.18 275);
+  --color-dose: oklch(0.5 0.095 168);
 
-  --shadow-card: 0 2px 5px rgb(29 42 32 / 0.035), 0 14px 32px -24px rgb(29 42 32 / 0.3);
-  --shadow-float: 0 18px 50px -20px rgb(29 42 32 / 0.35);
+  --color-plant-1: oklch(0.52 0.181 258);
+  --color-plant-2: oklch(0.53 0.195 305);
+  --color-plant-3: oklch(0.5 0.124 152);
+  --color-plant-4: oklch(0.57 0.162 42);
+  --color-plant-5: oklch(0.54 0.195 345);
+  --color-plant-6: oklch(0.52 0.084 205);
+
+  --color-sidebar: oklch(0.24 0.004 260);
+  --color-sidebar-2: oklch(0.31 0.004 260);
+  --color-sidebar-line: oklch(0.41 0.005 260);
+
+  --shadow-card: 0 2px 5px oklch(0.2 0 0 / 0.04), 0 14px 32px -24px oklch(0.2 0 0 / 0.24);
+  --shadow-float: 0 18px 50px -20px oklch(0.2 0 0 / 0.3);
 }
 
 html {
@@ -53,43 +74,63 @@ html {
 
 html.dark {
   color-scheme: dark;
-  /* Palet gelap netral ala Google (Material dark), bukan hitam pekat. */
-  --color-bg: #202124;
-  --color-surface: #292a2d;
-  --color-surface-2: #303134;
-  --color-line: #3c4043;
-  --color-line-strong: #5f6368;
-  --color-ink: #e8eaed;
-  --color-muted: #bdc1c6;
-  --color-faint: #9aa0a6;
+  --color-bg: oklch(0.187 0.002 260);
+  --color-surface: oklch(0.246 0.004 260);
+  --color-surface-2: oklch(0.285 0.004 260);
+  --color-line: oklch(0.369 0.005 260);
+  --color-line-strong: oklch(0.497 0.006 260);
+  --color-ink: oklch(0.938 0.004 260);
+  --color-muted: oklch(0.825 0.005 260);
+  --color-faint: oklch(0.703 0.008 260);
 
-  --color-primary: #8ab4f8;
-  --color-primary-dark: #aecbfa;
-  --color-primary-soft: #23314d;
-  --color-primary-line: #3b5578;
+  --color-primary: oklch(0.938 0.004 260);
+  --color-primary-dark: oklch(0.995 0 0);
+  --color-primary-soft: oklch(0.305 0.004 260);
+  --color-primary-line: oklch(0.555 0.005 260);
+  --color-primary-fill: oklch(0.938 0.004 260);
+  --color-primary-fill-hover: oklch(0.995 0 0);
+  --color-on-primary: oklch(0.246 0.004 260);
 
-  --color-ok: #81c995;
-  --color-ok-soft: #1e3222;
-  --color-warn: #fdd663;
-  --color-warn-soft: #33291a;
-  --color-warn-line: #5c4a1e;
-  --color-danger: #f28b82;
-  --color-danger-soft: #3a1f1f;
-  --color-danger-line: #5f3230;
+  --color-ok: oklch(0.76 0.195 146);
+  --color-ok-soft: oklch(0.265 0.008 145);
+  --color-ok-line: oklch(0.54 0.155 146);
+  --color-warn: oklch(0.88 0.168 95);
+  --color-warn-soft: oklch(0.27 0.01 92);
+  --color-warn-line: oklch(0.64 0.123 92);
+  --color-danger: oklch(0.8 0.116 25);
+  --color-danger-soft: oklch(0.265 0.012 26);
+  --color-danger-line: oklch(0.54 0.17 26);
+  --color-danger-fill: oklch(0.57 0.218 26);
+  --color-danger-fill-hover: oklch(0.5 0.191 26);
+  --color-on-danger: oklch(0.995 0.002 260);
 
-  --color-temp: #ff8a62;
-  --color-hum: #6bb8f0;
-  --color-vpd: #b29bff;
-  --color-soil: #d9ab68;
-  --color-etc: #e0bd54;
-  --color-dose: #5ad7df;
+  --color-level-safe: oklch(0.52 0.154 145);
+  --color-level-safe-ink: oklch(0.995 0.002 260);
+  --color-level-mid: oklch(0.89 0.172 96);
+  --color-level-mid-ink: oklch(0.17 0.034 92);
+  --color-level-critical: oklch(0.57 0.218 26);
+  --color-level-critical-ink: oklch(0.995 0.002 260);
 
-  --color-sidebar: #303134;
-  --color-sidebar-2: #3c4043;
-  --color-sidebar-line: #4a4d51;
+  --color-temp: oklch(0.77 0.132 40);
+  --color-hum: oklch(0.76 0.135 232);
+  --color-vpd: oklch(0.76 0.14 302);
+  --color-soil: oklch(0.76 0.115 198);
+  --color-etc: oklch(0.76 0.116 275);
+  --color-dose: oklch(0.76 0.125 168);
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 30px -22px rgb(0 0 0 / 0.8);
-  --shadow-float: 0 18px 50px -20px rgb(0 0 0 / 0.8);
+  --color-plant-1: oklch(0.74 0.128 256);
+  --color-plant-2: oklch(0.76 0.145 305);
+  --color-plant-3: oklch(0.76 0.155 148);
+  --color-plant-4: oklch(0.78 0.128 44);
+  --color-plant-5: oklch(0.75 0.165 345);
+  --color-plant-6: oklch(0.76 0.12 205);
+
+  --color-sidebar: oklch(0.305 0.004 260);
+  --color-sidebar-2: oklch(0.365 0.004 260);
+  --color-sidebar-line: oklch(0.46 0.005 260);
+
+  --shadow-card: 0 1px 2px oklch(0.05 0 0 / 0.45), 0 12px 30px -22px oklch(0.05 0 0 / 0.78);
+  --shadow-float: 0 18px 50px -20px oklch(0.05 0 0 / 0.78);
 }
 
 @layer base {
@@ -148,8 +189,8 @@ html.dark {
   }
 
   ::selection {
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--color-primary-fill);
+    color: var(--color-on-primary);
   }
 
   :focus-visible {
@@ -172,7 +213,7 @@ html.dark {
   }
 
   .btn-primary {
-    @apply border-transparent bg-primary text-white hover:bg-primary-dark;
+    @apply border-transparent bg-primary-fill text-on-primary hover:bg-primary-fill-hover;
   }
 
   .btn-soft {
@@ -207,6 +248,33 @@ html.dark {
     @apply bg-surface-2 text-muted;
   }
 
+  .pill-level-safe {
+    background-color: var(--color-level-safe);
+    color: var(--color-level-safe-ink);
+  }
+
+  .pill-level-mid {
+    background-color: var(--color-level-mid);
+    color: var(--color-level-mid-ink);
+  }
+
+  .pill-level-critical {
+    background-color: var(--color-level-critical);
+    color: var(--color-level-critical-ink);
+  }
+
+  .pill-dot-safe {
+    background-color: var(--color-level-safe-ink);
+  }
+
+  .pill-dot-mid {
+    background-color: var(--color-level-mid-ink);
+  }
+
+  .pill-dot-critical {
+    background-color: var(--color-level-critical-ink);
+  }
+
   .pill-warn {
     @apply bg-warn-soft text-warn;
   }
@@ -216,23 +284,85 @@ html.dark {
   }
 
   .nav-link {
-    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-white/65 transition-colors hover:bg-white/8 hover:text-white;
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-ink/65 transition-colors hover:bg-surface-2 hover:text-ink;
   }
 
   .nav-link-active {
-    @apply bg-white/10 text-white shadow-[inset_3px_0_0_0_#a6c98e];
-  }
-
-  .top-nav-link {
-    @apply shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:bg-surface-2 hover:text-ink;
-  }
-
-  .top-nav-link.router-link-active {
     @apply bg-primary-soft text-primary-dark;
+    box-shadow: inset 3px 0 0 0 var(--color-primary);
+  }
+
+  .page-switcher {
+    position: relative;
+    overflow: visible;
+  }
+
+  .page-switcher-link {
+    @apply relative flex h-11 min-w-0 shrink-0 items-center justify-center whitespace-nowrap px-3 text-[13px] font-medium text-muted transition-colors duration-150 hover:text-ink md:h-auto md:px-2.5 lg:px-3 lg:text-[13.5px];
+  }
+
+  .page-switcher-link:not([aria-current='page']):hover {
+    box-shadow: inset 0 -2px 0 0 var(--color-line-strong);
+  }
+
+  .page-switcher-link:focus-visible {
+    outline-offset: -4px;
+    border-radius: 6px;
+  }
+
+  .page-switcher-label {
+    display: inline-block;
+  }
+
+  .page-switcher-link[aria-current='page'] {
+    @apply font-semibold text-primary;
+    anchor-name: --active-page;
+  }
+
+  .page-switcher:has([aria-current='page'])::after {
+    content: "";
+    position: absolute;
+    position-anchor: --active-page;
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    inset-block-end: -17px;
+    height: 3px;
+    background-color: var(--color-primary);
+    pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    .page-switcher:has([aria-current='page'])::after {
+      inset-block-end: -1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-switcher:has([aria-current='page'])::after {
+      transition:
+        inset-inline-start 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        inset-inline-end 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .page-switcher:has([aria-current='page'])::after {
+      background-color: CanvasText;
+    }
+  }
+
+  @supports not (position-anchor: --active-page) {
+    .page-switcher:has([aria-current='page'])::after {
+      content: none;
+    }
+
+    .page-switcher-link[aria-current='page'] {
+      box-shadow: inset 0 -2px 0 0 var(--color-primary);
+    }
   }
 
   .zone-select {
-    @apply inline-flex h-8 min-w-0 max-w-32 shrink items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[12px] font-semibold text-ink transition-colors hover:bg-surface-2 sm:max-w-44 sm:gap-2 sm:px-3;
+    @apply inline-flex h-8 min-w-0 max-w-32 shrink items-center gap-1 rounded-lg border border-line bg-surface px-2 text-[12px] font-semibold text-ink transition-colors hover:bg-surface-2 sm:max-w-36 sm:gap-2 sm:px-3 lg:max-w-44;
   }
 
   .account-button {
@@ -260,15 +390,15 @@ html.dark {
   }
 
   .seg-btn-on {
-    @apply bg-primary text-white hover:bg-primary hover:text-white;
+    @apply bg-primary-fill text-on-primary hover:bg-primary-fill hover:text-on-primary;
   }
 
   .seg-btn-off {
-    @apply bg-danger text-white hover:bg-danger hover:text-white;
+    @apply bg-danger-fill text-on-danger hover:bg-danger-fill-hover hover:text-on-danger;
   }
 
   .seg-btn-auto {
-    @apply bg-surface-2 text-primary-dark ring-1 ring-primary-line;
+    @apply bg-primary-soft text-primary-dark ring-1 ring-primary-line;
   }
 
   .table-cell {
@@ -284,6 +414,28 @@ html.dark {
   }
 }
 
+.page-content-enter-active,
+.page-content-leave-active {
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.page-content-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.page-content-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-content-enter-active,
+  .page-content-leave-active {
+    transition-duration: 0.01ms;
+  }
+}
+
 .skip-link {
   position: fixed;
   z-index: 100;
@@ -291,8 +443,8 @@ html.dark {
   inset-inline-start: 0.75rem;
   transform: translateY(-160%);
   border-radius: 0.75rem;
-  background: #17232d;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-surface);
   padding: 0.7rem 1rem;
   font-size: 0.875rem;
   font-weight: 700;

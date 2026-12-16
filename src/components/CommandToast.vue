@@ -39,7 +39,7 @@ onUnmounted(() => clearTimeout(timer));
         class="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-md items-start gap-2 rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold shadow-float sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0"
         :class="tone === 'error'
           ? 'border-danger-line bg-danger-soft text-danger'
-          : 'border-primary-line bg-primary-soft text-primary-dark'"
+          : 'border-ok-line bg-ok-soft text-ok'"
         role="status"
         aria-live="polite"
       >

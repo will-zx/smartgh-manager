@@ -5,9 +5,9 @@ import { fmtNum } from '../lib/format.js';
 const props = defineProps({ metric: { type: Object, required: true } });
 
 const hintClass = computed(() => {
-  if (props.metric.hintTone === 'ok') return 'bg-ok-soft text-ok';
-  if (props.metric.hintTone === 'danger') return 'bg-danger-soft text-danger';
-  return 'bg-warn-soft text-warn';
+  if (props.metric.hintTone === 'ok') return 'pill-level-safe';
+  if (props.metric.hintTone === 'danger') return 'pill-level-critical';
+  return 'pill-level-mid';
 });
 
 const display = computed(() => fmtNum(props.metric.value, props.metric.digits ?? 2));
@@ -46,7 +46,7 @@ const gauge = computed(() => {
       <span v-if="metric.hint" class="pill ml-auto" :class="hintClass">{{ metric.hint }}</span>
     </div>
 
-    <div class="mt-auto pt-4">
+    <div v-if="gauge" class="mt-auto pt-4">
       <template v-if="gauge">
         <div class="relative h-2 rounded-full bg-surface-2 ring-1 ring-line/60">
           <div
@@ -65,17 +65,6 @@ const gauge = computed(() => {
           <span>{{ gauge.max }}</span>
         </div>
       </template>
-
-      <div v-else-if="metric.probes?.length" class="flex flex-wrap gap-1.5">
-        <span
-          v-for="probe in metric.probes"
-          :key="probe.label"
-          class="rounded-lg bg-surface-2 px-2 py-1 text-[10.5px] font-bold text-muted"
-        >
-          {{ probe.label }}
-          <span class="num text-ink">{{ probe.value === null ? '—' : `${fmtNum(probe.value, 0)}%` }}</span>
-        </span>
-      </div>
     </div>
   </article>
 </template>

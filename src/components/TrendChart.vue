@@ -56,13 +56,6 @@ function readPalette() {
   };
 }
 
-function hexToRgba(hex, alpha) {
-  const raw = (hex || '').replace('#', '');
-  if (raw.length !== 6) return `rgba(0,0,0,${alpha})`;
-  const n = parseInt(raw, 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-}
-
 const target = computed(() => state.lastData?.phase?.target ?? null);
 
 const latest = computed(() => {
@@ -102,7 +95,7 @@ function buildDatasets(palette) {
     unit: 'kPa',
     yAxisID: 'y2',
     data: [],
-    borderColor: hexToRgba(palette.vpd, 0.65),
+    borderColor: palette.vpd,
     backgroundColor: 'transparent',
     borderDash: [5, 5],
     borderWidth: 1.4,

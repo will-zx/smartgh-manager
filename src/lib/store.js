@@ -303,10 +303,7 @@ export const metrics = computed(() => {
       sub: 'Rata-rata probe',
       hint: soilHealth.value?.text || null,
       hintTone: soilHealth.value?.tone,
-      probes: [
-        { label: 'P2', value: d?.soil2 ?? null },
-        { label: 'P3', value: d?.soil3 ?? null },
-      ],
+      gauge: { min: 0, max: 100 },
     },
     {
       key: 'etc',
