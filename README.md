@@ -1,6 +1,6 @@
 # Smart Greenhouse Manager
 
-Dashboard web untuk monitoring dan kendali Smart Greenhouse. Data sensor dibaca dari Firebase Realtime Database, dengan kontrol aktuator dan setpoint fase yang hanya bisa dilakukan oleh admin.
+Dashboard web untuk monitoring dan kendali Smart Greenhouse. Data sensor dan catatan pertumbuhan dibaca dari Firebase Realtime Database. Kontrol aktuator, setpoint fase, dan pencatatan pertumbuhan hanya bisa dilakukan oleh admin.
 
 Firmware ESP32-nya ada di repo terpisah: [smartgh-firmware](https://github.com/will-zx/smartgh-firmware). Setup RTDB, rules, akun, dan alur kontrol dijelaskan di [`docs/rtdb.md`](docs/rtdb.md).
 
@@ -10,6 +10,7 @@ Firmware ESP32-nya ada di repo terpisah: [smartgh-firmware](https://github.com/w
 - Grafik tren iklim mikro 6 jam / 24 jam.
 - Kendali aktuator: misting dan irigasi dengan mode `ON` / `AUTO` / `OFF`; blower memakai input duty 0-100% + tombol Set.
 - Pengaturan fase dan setpoint VPD dalam satu form.
+- Pencatatan mingguan enam tanaman: tinggi, diameter batang, jumlah daun, foto, dan grafik pertumbuhan.
 - Multi-zone greenhouse dengan label yang bisa diubah admin.
 - Log sensor dengan pencarian, pagination, dan export CSV.
 - Dark/light mode dan layout responsif untuk mobile/desktop.
@@ -26,7 +27,7 @@ Firmware ESP32-nya ada di repo terpisah: [smartgh-firmware](https://github.com/w
 ## Menjalankan
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -44,11 +45,23 @@ Konfigurasi default ada di `src/config.js`:
 - `DB_URL`: URL Firebase Realtime Database
 - `ZONES`: daftar unit greenhouse (`id` device dan nama default)
 - `ADMIN_EMAIL`: akun yang dianggap admin di UI
+- `PLANT_GROWTH_SCRIPT_URL`: URL Web App Google Apps Script untuk upload dan preview foto pertumbuhan
 - `firebaseConfig`: `apiKey`, `projectId`, `authDomain`
 
 Untuk menimpa konfigurasi tanpa mengubah bundle, isi `public/config.js` dengan format seperti `public/config.example.js`. File tersebut dimuat sebelum bundle utama.
 
 Label zona disimpan di RTDB pada path `labels/{deviceId}`. Penulisan label memerlukan login admin dan aturan Firebase yang mengizinkan UID admin.
+
+## Tracking pertumbuhan tanaman
+
+Catatan mingguan disimpan di RTDB pada `zones/{deviceId}/plant_growth`; foto disimpan di Google Drive melalui Google Apps Script.
+
+1. Deploy `docs/plant-growth-apps-script.gs` sebagai Web App dan salin URL deploy ke `PLANT_GROWTH_SCRIPT_URL`.
+2. Atur properti script `ADMIN_UID` ke UID admin Firebase.
+3. Jalankan `testDriveAccess()` sekali dari editor Apps Script untuk memberikan izin akses Drive.
+4. Pastikan RTDB rules mengizinkan admin menulis ke `plant_growth`; lihat [`docs/rtdb.md`](docs/rtdb.md).
+
+Untuk project lain, sesuaikan `FOLDER_ID` dan `FIREBASE_API_KEY` di script Apps Script.
 
 ## Deploy
 
