@@ -325,16 +325,10 @@ html.dark {
     position-anchor: --active-page;
     inset-inline-start: anchor(self-start);
     inset-inline-end: anchor(self-end);
-    inset-block-end: -17px;
+    inset-block-end: -1px;
     height: 3px;
     background-color: var(--color-primary);
     pointer-events: none;
-  }
-
-  @media (min-width: 48rem) {
-    .page-switcher:has([aria-current='page'])::after {
-      inset-block-end: -1px;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
