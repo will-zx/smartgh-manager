@@ -137,6 +137,7 @@ function statusTone(row) {
             <tr>
               <th scope="col" class="table-head sticky left-0 top-0 z-20 bg-surface-2">Waktu</th>
               <th scope="col" class="table-head sticky top-0 z-10">Suhu (°C)</th>
+              <th scope="col" class="table-head sticky top-0 z-10">Node</th>
               <th scope="col" class="table-head sticky top-0 z-10">RH (%)</th>
               <th scope="col" class="table-head sticky top-0 z-10">Tanah (%)</th>
               <th scope="col" class="table-head sticky top-0 z-10">Probe</th>
@@ -148,7 +149,7 @@ function statusTone(row) {
           </thead>
           <tbody>
             <tr v-if="state.loadError">
-              <td colspan="9" class="px-4 py-10 text-center">
+              <td colspan="10" class="px-4 py-10 text-center">
                 <Icon name="alert" :size="22" class="mx-auto text-danger" />
                 <p class="mt-2 text-[12px] font-semibold text-danger">
                   Gagal memuat log ({{ state.loadError }}). Gunakan tombol muat ulang di header.
@@ -156,7 +157,7 @@ function statusTone(row) {
               </td>
             </tr>
             <tr v-else-if="!matchedLogs.length">
-              <td colspan="9" class="px-4 py-10 text-center">
+              <td colspan="10" class="px-4 py-10 text-center">
                 <Icon name="list" :size="22" class="mx-auto text-faint" />
                 <p class="mt-2 text-[12px] font-semibold text-muted">
                   {{ state.logFilter ? 'Tidak ada baris yang cocok.' : 'Belum ada data sensor.' }}
@@ -176,6 +177,14 @@ function statusTone(row) {
                 {{ row.ts ? row.timeText : '—' }}
               </td>
               <td class="table-cell num font-semibold text-ink">{{ fmtNum(row.temperature, 1) }}</td>
+              <td class="table-cell">
+                <span
+                  class="pill"
+                  :class="row.sensorN === 3 ? 'pill-level-safe' : row.sensorN > 0 ? 'pill-level-mid' : 'pill-level-critical'"
+                >
+                  {{ row.sensorN }}/3
+                </span>
+              </td>
               <td class="table-cell num font-semibold text-ink">{{ fmtNum(row.humidity, 1) }}</td>
               <td class="table-cell num font-semibold text-ink">{{ fmtNum(row.soil, 0) }}</td>
               <td class="table-cell">
@@ -195,6 +204,7 @@ function statusTone(row) {
               <td class="table-cell">
                 <span class="pill" :class="statusTone(row)">{{ row.status || '—' }}</span>
                 <span v-if="row.flags.soilErr" class="pill pill-level-critical ml-1">SOILERR</span>
+                <span v-if="row.flags.nodeErr" class="pill pill-level-critical ml-1">NODEERR</span>
                 <span v-if="row.flags.noSync" class="pill pill-level-mid ml-1">NOSYNC</span>
                 <span
                   v-if="row.flags.irrigOff"

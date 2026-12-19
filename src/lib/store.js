@@ -156,6 +156,11 @@ export function normLog(src, key) {
   const soil3 = numOrNull(raw.soil3);
   const soilN =
     numOrNull(raw.soil_n) ?? [soil, soil2, soil3].filter((v) => v !== null).length;
+  const t1 = numOrNull(raw.t1);
+  const t2 = numOrNull(raw.t2);
+  const t3 = numOrNull(raw.t3);
+  const sensorN =
+    numOrNull(raw.sensor_n) ?? [t1, t2, t3].filter((v) => v !== null).length;
 
   const blowerInOn =
     blowerInLevel !== null
@@ -183,6 +188,11 @@ export function normLog(src, key) {
     soil3,
     soilOk: numOrNull(raw.soil_ok),
     soilN,
+    t1,
+    t2,
+    t3,
+    sensorOk: numOrNull(raw.sensor_ok),
+    sensorN,
     vpd: numOrNull(raw.vpd),
     etc,
     tmean: numOrNull(raw.tmean_c),
@@ -215,6 +225,7 @@ export function normLog(src, key) {
     flags: {
       sensorError: /sensor error/i.test(statusRaw),
       soilErr: statusRaw.includes('SOILERR'),
+      nodeErr: statusRaw.includes('NODEERR') || (sensorN > 0 && sensorN < 3),
       noSync: statusRaw.includes('NOSYNC') || !synced,
       irrigOff: /\bIRRIG?OFF\b/.test(statusRaw),
     },
@@ -281,6 +292,14 @@ export const soilHealth = computed(() => {
   return { text: 'probe tidak terdeteksi', tone: 'danger' };
 });
 
+export const tempHealth = computed(() => {
+  const d = state.lastData;
+  if (!d) return null;
+  if (d.sensorN === 3) return { text: '3/3 node', tone: 'ok' };
+  if (d.sensorN >= 1) return { text: `${d.sensorN}/3 node`, tone: 'warn' };
+  return { text: 'node suhu tidak terdeteksi', tone: 'danger' };
+});
+
 // Kata kondisi pada kartu metrik: di bawah ideal, di dalam pita, atau di atas.
 function bandHint(value, min, max, lowText, highText) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -297,6 +316,10 @@ export const metrics = computed(() => {
   const vpdMin = target != null ? target - VPD_BAND : null;
   const vpdMax = target != null ? target + VPD_BAND : null;
 
+  const tempBand = bandHint(d?.temperature, TEMP_IDEAL_MIN, TEMP_IDEAL_MAX, 'Terlalu dingin', 'Terlalu panas');
+  const tempProbe = tempHealth.value;
+  const tempDegraded = tempProbe && tempProbe.tone !== 'ok';
+
   return [
     {
       key: 'temp',
@@ -304,7 +327,9 @@ export const metrics = computed(() => {
       value: d?.temperature,
       digits: 1,
       unit: '°C',
-      ...bandHint(d?.temperature, TEMP_IDEAL_MIN, TEMP_IDEAL_MAX, 'Terlalu dingin', 'Terlalu panas'),
+      sub: tempProbe ? `Rata-rata · ${tempProbe.text}` : 'Rata-rata node',
+      hint: tempDegraded ? tempProbe.text : tempBand.hint,
+      hintTone: tempDegraded ? tempProbe.tone : tempBand.hintTone,
       gauge: { min: 0, max: 50 },
     },
     {
