@@ -9,7 +9,8 @@ Arsitektur multi-zone (greenhouse-in-greenhouse): satu dashboard, banyak unit ES
 punya `DEVICE_ID` sendiri dan menulis ke subtree-nya sendiri.
 
 ```
-ESP32 --20s POST--> zones/{DEVICE_ID}/sensor_logs  <--fetch per zona-- dashboard
+ESP32 --5m POST--> zones/{DEVICE_ID}/sensor_logs  <--fetch per zona-- dashboard
+ESP32 --ACK-----> zones/{DEVICE_ID}/acks          <--baca publik-- dashboard + node Telegram
 ESP32 <--5s poll-- commands/{DEVICE_ID}           <--POST(switch)-- dashboard (admin)
 ESP32 --DELETE--> commands/{DEVICE_ID}/{key}      (selesai dieksekusi)
 admin --PUT-----> labels/{DEVICE_ID}              (nama greenhouse, menang atas default)
@@ -101,7 +102,8 @@ greenhouse untuk admin, dan push sensor untuk tiap ESP32.
 #### Struktur data
 
 ```
-zones/{deviceId}/sensor_logs/{pushKey}   ← ESP32 tulis, semua akun login baca
+zones/{deviceId}/sensor_logs/{pushKey}   ← ESP32 tulis tiap 5 menit, baca publik
+zones/{deviceId}/acks/{commandKey}      ← ESP32 tulis segera setelah perintah, baca publik
 commands/{deviceId}/{pushKey}           ← admin tulis, ESP32 baca lalu DELETE
 labels/{deviceId}                       ← nama greenhouse, admin tulis
 zones/{deviceId}/plant_growth/{plantId}/{weekId}
@@ -346,9 +348,9 @@ T:29.1C H:62% Soil:38% VPD:1.42kPa ETc:5.2mm [Normal] Mist:OFF Irig:OFF Blower:O
 
 **Dashboard** → **login muncul tapi tidak bisa masuk** → cek provider Email/Password aktif & akun
 dibuat. **Login OK tapi kosong** → cek `ZONES[].id` di `src/config.js` sama persis dengan `DEVICE_ID`,
-dan ESP32 sudah push minimal satu log (tunggu ~20s). Cek `F12 → Network` untuk kode HTTP.
+dan ESP32 sudah push minimal satu log (tunggu ~5 menit). Cek `F12 → Network` untuk kode HTTP.
 
-**Badge "diam N menit"** → fetch berhasil tapi log terakhir sudah basi (>60 detik). ESP32 hidup
+**Badge "diam N menit"** → fetch berhasil tapi log terakhir sudah basi (>7 menit). ESP32 hidup
 tapi tidak push, atau push-nya gagal terus dan data ada di antrean MicroSD.
 
 ## 5. Alur kontrol (dashboard → aktuator)
@@ -368,7 +370,10 @@ tapi tidak push, atau push-nya gagal terus dan data ada di antrean MicroSD.
    aktuator. `mode` menang atas `value`; entri lama tanpa `mode` tetap terbaca
    (`true` = paksa nyala, `false` = lepas override aktuator itu). Setiap override
    kedaluwarsa sendiri setelah 10 menit.
-4. "Terkirim" ≠ "dieksekusi": dashboard menunggu konfirmasi dari nilai yang dipush firmware
+4. "Terkirim" ≠ "dieksekusi": firmware menulis ACK ke
+   `zones/{DEVICE_ID}/acks/{commandKey}` segera setelah perintah diproses, berisi `ok` dan
+   `detail` opsional. Dashboard membacanya tiap 5 detik: `ok=true` → terkonfirmasi,
+   `ok=false` → perangkat menolak beserta alasannya. Telemetri tetap jadi jalur cadangan
    (override terpasang / `vpd_target` / `fase` / `kc_aktif`). Kalau 45 detik tidak ada
    konfirmasi, dashboard menampilkan "belum dieksekusi" — perintah TIDAK dikirim ulang otomatis
    (risiko aktuator berulang).

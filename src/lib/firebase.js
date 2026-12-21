@@ -145,6 +145,11 @@ export function readLogs(zoneId, limit) {
   return readPath(`zones/${encodeURIComponent(zoneId)}/sensor_logs.json`, query);
 }
 
+// ACK perintah ditulis firmware segera setelah eksekusi. Baca publik di rules.
+export function readAcks(zoneId) {
+  return readPath(`acks/${encodeURIComponent(zoneId)}.json`);
+}
+
 export function readLabels() {
   return readPath('labels.json');
 }

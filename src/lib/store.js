@@ -20,6 +20,7 @@ import {
   ensureSession,
   getSession,
   isAdminSession,
+  readAcks,
   readLabels,
   readLogs,
   signIn,
@@ -282,7 +283,7 @@ export const age = computed(() => {
 
 export const ageText = computed(() => humanAge(age.value));
 
-export const isStale = computed(() => age.value !== null && age.value > 300);
+export const isStale = computed(() => age.value !== null && age.value > 420);
 
 export const soilHealth = computed(() => {
   const d = state.lastData;
@@ -585,6 +586,40 @@ async function pollLatestForConfirmation() {
   }
 }
 
+async function pollAcks() {
+  const slots = Object.entries(state.pending);
+  if (!slots.length) return;
+  try {
+    const data = await readAcks(zoneId());
+    if (!data) return;
+    for (const [key, pending] of slots) {
+      if (!pending.commandId) continue;
+      const ack = data[pending.commandId];
+      if (!ack || typeof ack.ok !== 'boolean') continue;
+      if (ack.ok) {
+        state.cmdStatus = `Status ${cmdLabel(pending)} terkonfirmasi dari perangkat.`;
+        state.cmdError = '';
+      } else {
+        const detail = typeof ack.detail === 'string' && ack.detail
+          ? `: ${ack.detail}`
+          : '';
+        state.cmdError = `Perangkat menolak ${cmdLabel(pending)}${detail}.`;
+        state.cmdStatus = '';
+      }
+      state.cmdAt = Date.now();
+      delete state.pending[key];
+    }
+  } catch {
+    // Diamkan: telemetri tetap jadi jalur konfirmasi cadangan.
+  }
+}
+
+async function pollConfirmation() {
+  await pollLatestForConfirmation();
+  await pollAcks();
+  checkPending();
+}
+
 function cmdLabel(cmd) {
   if (cmd.action === 'auto') return 'Kembali ke Auto';
   if (cmd.action === 'set_blower_duty') return `Duty blower ${Math.round(Number(cmd.value))}%`;
@@ -611,7 +646,7 @@ function checkPending() {
     } else if (Date.now() > pending.deadline) {
       const id = pending.commandId ? ` (ID ${pending.commandId})` : '';
       state.cmdError =
-        `Status ${cmdLabel(pending)}${id} belum terkonfirmasi dari telemetri terbaru ` +
+        `Status ${cmdLabel(pending)}${id} belum terkonfirmasi dari ACK/telemetri ` +
         `dalam ${Math.round(CMD_TIMEOUT_MS / 1000)} detik. Perintah mungkin sudah diterapkan; ` +
         'periksa log serial dan data RTDB sebelum mengirim ulang.';
       state.cmdStatus = '';
@@ -672,8 +707,7 @@ export async function sendCommand(action, value, extra = {}) {
       state.cmdStatus = `Perintah ${cmdLabel({ action, value })} terkirim — menunggu konfirmasi perangkat…`;
       state.cmdAt = Date.now();
     }
-    setTimeout(pollLatestForConfirmation, 10_000);
-    setTimeout(pollLatestForConfirmation, 30_000);
+    setTimeout(pollConfirmation, 1_500);
     setTimeout(checkPending, CMD_TIMEOUT_MS + 1_000);
     return true;
   } catch (e) {
@@ -1087,7 +1121,7 @@ function startTimer() {
 
 function startLatestTimer() {
   if (latestTimer) clearInterval(latestTimer);
-  latestTimer = setInterval(pollLatestForConfirmation, 30_000);
+  latestTimer = setInterval(pollConfirmation, 5_000);
 }
 
 function onVisibility() {

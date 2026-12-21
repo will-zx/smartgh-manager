@@ -32,7 +32,7 @@ export const TREND_RANGE = {
   '24j': { limit: 4320, bucket: 600, pollMs: 900_000, label: '24 jam', short: '24J' },
 };
 
-// Batas aman perintah: poll perangkat 5 dtk + push 20 dtk + fetch 10 dtk.
+// Batas aman perintah: poll perangkat 5 dtk + ACK langsung + fetch 5 dtk.
 export const CMD_TIMEOUT_MS = 45_000;
 
 export const VPD_TARGET_MIN = 0.3;

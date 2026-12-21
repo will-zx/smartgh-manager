@@ -31,6 +31,15 @@
         }
       }
     },
+    "acks": {
+      "$zone": {
+        ".read": true,
+        ".write": "($zone === 'esp32-gh-01' && auth.uid === 'DEVICE_UID_01') || ($zone === 'esp32-gh-02' && auth.uid === 'DEVICE_UID_02')",
+        "$cmd": {
+          ".validate": "newData.hasChildren(['action', 'ok', 'ts', 'device']) && newData.child('action').isString() && newData.child('action').val().length <= 20 && newData.child('ok').isBoolean() && newData.child('ts').isNumber() && newData.child('device').isString() && newData.child('device').val() === $zone && newData.child('device').val().length <= 40 && (!newData.child('detail').exists() || (newData.child('detail').isString() && newData.child('detail').val().length <= 120))"
+        }
+      }
+    },
     "labels": {
       ".read": true,
       ".write": "auth.uid === 'ADMIN_UID'",
