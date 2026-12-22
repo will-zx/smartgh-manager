@@ -2,7 +2,7 @@ import {
   DB_URL,
   firebaseConfig,
   ADMIN_EMAIL,
-  PLANT_GROWTH_SCRIPT_URL,
+  IMGBB_API_KEY,
 } from '../config.js';
 
 // Sengaja memakai REST API Firebase, bukan SDK penuh: bundel jauh lebih kecil,
@@ -189,56 +189,30 @@ export function writePlantGrowth(zoneId, plantId, weekId, body) {
   );
 }
 
-export async function uploadPlantPhoto(payload) {
+// Foto disimpan langsung ke ImgBB (gratis, URL permanen, tanpa OAuth yang
+// kedaluwarsa). Login admin tetap diverifikasi lewat sesi Firebase.
+export async function uploadPlantPhoto(file, meta) {
   const s = await ensureSession();
   if (!s) throw new Error('Sesi login berakhir. Silakan login ulang.');
-  if (!PLANT_GROWTH_SCRIPT_URL) {
-    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
+  if (!IMGBB_API_KEY) {
+    throw new Error('Kunci API ImgBB belum diatur di konfigurasi dashboard.');
   }
-  const res = await fetch(PLANT_GROWTH_SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, token: s.idToken }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok !== true) {
-    throw new Error(data.error || `Upload foto gagal (HTTP ${res.status}).`);
-  }
-  return data;
-}
-
-export async function deletePlantPhoto(fileId) {
-  const s = await ensureSession();
-  if (!s) throw new Error('Sesi login berakhir. Silakan login ulang.');
-  if (!PLANT_GROWTH_SCRIPT_URL) {
-    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
-  }
-  const res = await fetch(PLANT_GROWTH_SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: 'delete',
-      fileId,
-      token: s.idToken,
-    }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok !== true) {
-    throw new Error(data.error || `Penghapusan foto lama gagal (HTTP ${res.status}).`);
-  }
-  return data;
-}
-
-export async function readPlantPhoto(fileId) {
-  if (!PLANT_GROWTH_SCRIPT_URL) {
-    throw new Error('URL Apps Script belum diatur di konfigurasi dashboard.');
-  }
+  const form = new FormData();
+  form.append('image', file);
+  form.append('name', [meta.zoneId, meta.plantId, meta.weekId].join('_'));
   const res = await fetch(
-    `${PLANT_GROWTH_SCRIPT_URL}?action=image&fileId=${encodeURIComponent(fileId)}`,
+    `https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`,
+    { method: 'POST', body: form },
   );
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok !== true || !data.data) {
-    throw new Error(data.error || `Preview foto gagal (HTTP ${res.status}).`);
+  if (!res.ok || !data.success || !data.data?.url) {
+    const msg = typeof data.error === 'string'
+      ? data.error
+      : data.error?.message;
+    throw new Error(msg || `Upload foto gagal (HTTP ${res.status}).`);
   }
-  return `data:${data.mimeType || 'image/jpeg'};base64,${data.data}`;
+  return {
+    url: data.data.url,
+    thumbnailUrl: data.data.thumb?.url || data.data.url,
+  };
 }

@@ -45,7 +45,7 @@ Konfigurasi default ada di `src/config.js`:
 - `DB_URL`: URL Firebase Realtime Database
 - `ZONES`: daftar unit greenhouse (`id` device dan nama default)
 - `ADMIN_EMAIL`: akun yang dianggap admin di UI
-- `PLANT_GROWTH_SCRIPT_URL`: URL Web App Google Apps Script untuk upload dan preview foto pertumbuhan
+- `IMGBB_API_KEY`: API key ImgBB untuk menyimpan foto pertumbuhan tanaman
 - `firebaseConfig`: `apiKey`, `projectId`, `authDomain`
 
 Untuk menimpa konfigurasi tanpa mengubah bundle, isi `public/config.js` dengan format seperti `public/config.example.js`. File tersebut dimuat sebelum bundle utama.
@@ -54,14 +54,12 @@ Label zona disimpan di RTDB pada path `labels/{deviceId}`. Penulisan label memer
 
 ## Tracking pertumbuhan tanaman
 
-Catatan mingguan disimpan di RTDB pada `zones/{deviceId}/plant_growth`; foto disimpan di Google Drive melalui Google Apps Script.
+Catatan mingguan disimpan di RTDB pada `zones/{deviceId}/plant_growth`; foto diunggah langsung ke ImgBB (gratis, URL permanen, tanpa OAuth yang kedaluwarsa).
 
-1. Deploy `docs/plant-growth-apps-script.gs` sebagai Web App dan salin URL deploy ke `PLANT_GROWTH_SCRIPT_URL`.
-2. Atur properti script `ADMIN_UID` ke UID admin Firebase.
-3. Jalankan `testDriveAccess()` sekali dari editor Apps Script untuk memberikan izin akses Drive.
-4. Pastikan RTDB rules mengizinkan admin menulis ke `plant_growth`; lihat [`docs/rtdb.md`](docs/rtdb.md).
+1. Buat akun gratis di imgbb.com, buka **API → Get API key**, lalu isi `IMGBB_API_KEY` di `public/config.js`.
+2. Publish RTDB rules yang memvalidasi `plant_growth` tanpa field `drive_file_id`; lihat [`docs/rtdb.md`](docs/rtdb.md).
 
-Untuk project lain, sesuaikan `FOLDER_ID` dan `FIREBASE_API_KEY` di script Apps Script.
+Kunci API ImgBB terbaca di browser dan tidak memerlukan kartu kredit. Foto lama yang masih memakai `drive_file_id`/URL Drive tetap tampil dari `photo_url` yang sudah tersimpan, tanpa migrasi.
 
 ## Deploy
 

@@ -11,9 +11,7 @@ import {
 } from 'chart.js';
 import Icon from './Icon.vue';
 import {
-  deletePlantPhoto,
   readPlantGrowth,
-  readPlantPhoto,
   uploadPlantPhoto,
   writePlantGrowth,
 } from '../lib/firebase.js';
@@ -45,7 +43,6 @@ const loading = ref(false);
 const saving = ref('');
 const error = ref('');
 const notice = ref('');
-const photoSources = ref({});
 let growthChart = null;
 const PHOTO_PLACEHOLDER =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="128"%3E%3Crect width="128" height="128" fill="oklch(0.94%200.008%20255)"/%3E%3Cpath d="M36 82l18-22 13 15 8-9 17 16" fill="none" stroke="oklch(0.53%200.022%20260)" stroke-width="5"/%3E%3Ccircle cx="83" cy="42" r="8" fill="oklch(0.53%200.022%20260)"/%3E%3C/svg%3E';
@@ -82,7 +79,6 @@ async function load() {
   try {
     rows.value = normalize(await readPlantGrowth(zoneId()));
     resetForms();
-    await loadPhotoPreviews();
   } catch (err) {
     error.value =
       /401/.test(err.message)
@@ -99,32 +95,8 @@ function setFile(plantId, event) {
   forms.value[plantId].file = event.target.files?.[0] || null;
 }
 
-function thumbnailUrl(row) {
-  if (row.drive_file_id) {
-    return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(row.drive_file_id)}&export=view`;
-  }
-  return row.photo_thumbnail_url || row.photo_url;
-}
-
 function photoPreview(row) {
-  return (row.drive_file_id && photoSources.value[row.drive_file_id]) || PHOTO_PLACEHOLDER;
-}
-
-async function loadPhotoPreviews() {
-  const records = Object.values(rows.value).flatMap((weeks) =>
-    weeks.map(([, row]) => row),
-  );
-  await Promise.all(
-    records
-      .filter((row) => row.drive_file_id && !photoSources.value[row.drive_file_id])
-      .map(async (row) => {
-        try {
-          photoSources.value[row.drive_file_id] = await readPlantPhoto(row.drive_file_id);
-        } catch (err) {
-          console.warn('Preview foto tidak terbaca:', err.message);
-        }
-      }),
-  );
+  return row.photo_thumbnail_url || row.photo_url || PHOTO_PLACEHOLDER;
 }
 
 function validate(form) {
@@ -147,18 +119,8 @@ function validate(form) {
   return '';
 }
 
-function fileData(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 async function save(plant) {
   const form = forms.value[plant.id];
-  const previous = (rows.value[plant.id] || []).find(([weekId]) => weekId === form.weekId)?.[1];
   const validation = validate(form);
   if (validation) {
     error.value = validation;
@@ -169,14 +131,10 @@ async function save(plant) {
   error.value = '';
   notice.value = '';
   try {
-    const data = await fileData(form.file);
-    const photo = await uploadPlantPhoto({
+    const photo = await uploadPlantPhoto(form.file, {
       zoneId: zoneId(),
       plantId: plant.id,
       weekId: form.weekId,
-      filename: form.file.name,
-      mimeType: form.file.type,
-      data,
     });
     await writePlantGrowth(zoneId(), plant.id, form.weekId, {
       date: form.weekId,
@@ -186,18 +144,9 @@ async function save(plant) {
       note: form.note.trim(),
       photo_url: photo.url,
       photo_thumbnail_url: photo.thumbnailUrl,
-      drive_file_id: photo.fileId,
       created_at: Date.now(),
     });
-    let cleanupWarning = '';
-    if (previous?.drive_file_id && previous.drive_file_id !== photo.fileId) {
-      try {
-        await deletePlantPhoto(previous.drive_file_id);
-      } catch {
-        cleanupWarning = ' Foto lama masih tersimpan di Drive.';
-      }
-    }
-    notice.value = `${plant.name} tersimpan untuk ${form.weekId}.${cleanupWarning}`;
+    notice.value = `${plant.name} tersimpan untuk ${form.weekId}.`;
     await load();
   } catch (err) {
     error.value = err.message;

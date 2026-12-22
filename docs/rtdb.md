@@ -107,7 +107,7 @@ zones/{deviceId}/acks/{commandKey}      ← ESP32 tulis segera setelah perintah,
 commands/{deviceId}/{pushKey}           ← admin tulis, ESP32 baca lalu DELETE
 labels/{deviceId}                       ← nama greenhouse, admin tulis
 zones/{deviceId}/plant_growth/{plantId}/{weekId}
-                                         ← metadata pertumbuhan, admin tulis
+                                         ← metadata pertumbuhan + URL foto ImgBB, admin tulis
 ```
 
 `deviceId` = `DEVICE_ID` di `../smartgh-firmware/firmware/src/secrets.h` unit tersebut, harus sama persis dengan
@@ -122,9 +122,10 @@ File itu sengaja di-ignore karena berisi UID Auth nyata. Jika belum ada, salin
 `DEVICE_UID_02` dengan nilai dari Firebase Authentication → Users. Jangan
 menempelkan file example sebelum placeholder diganti.
 
-Apps Script juga membutuhkan properti lokal `ADMIN_UID`. Di editor Apps Script,
-buka **Project Settings → Script properties**, tambah `ADMIN_UID`, lalu isi UID
-admin yang sama. Nilai ini tidak disimpan di repository.
+Catatan pertumbuhan menyimpan `photo_url` dan `photo_thumbnail_url` dari ImgBB.
+Field lama `drive_file_id` boleh tetap ada pada data lama, tetapi tidak lagi
+diwajibkan oleh rules dan tidak ditulis untuk catatan baru. Kunci API ImgBB
+diisi di `public/config.js` (lihat README).
 
 Empat hal yang perlu diingat:
 - **Baca = publik, tulis = terkunci.** Dashboard dibuka untuk semua orang (mode "Tamu"), jadi

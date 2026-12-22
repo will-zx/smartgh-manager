@@ -8,7 +8,7 @@ window.__GH_CONFIG__ = {
   DB_URL: 'https://PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app',
   ZONES: [{ id: 'esp32-gh-01', name: 'Greenhouse 1' }],
   ADMIN_EMAIL: 'admin@example.com',
-  PLANT_GROWTH_SCRIPT_URL: 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec',
+  IMGBB_API_KEY: 'IMGBB_CLIENT_API_KEY',
   firebaseConfig: {
     apiKey: 'API_KEY',
     projectId: 'PROJECT_ID',
