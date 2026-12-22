@@ -214,5 +214,28 @@ export async function uploadPlantPhoto(file, meta) {
   return {
     url: data.data.url,
     thumbnailUrl: data.data.thumb?.url || data.data.url,
+    deleteUrl: data.data.delete_url || '',
   };
+}
+
+// Hapus foto lama di ImgBB lewat delete_url yang disimpan di path privat.
+export function deleteImgbbPhoto(deleteUrl) {
+  if (!/^https:\/\/ibb\.co\/[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(String(deleteUrl || ''))) {
+    return Promise.reject(new Error('URL hapus ImgBB tidak valid.'));
+  }
+  return fetch(deleteUrl, { mode: 'no-cors' });
+}
+
+export function readPhotoMeta(zoneId, plantId, weekId) {
+  return readPath(
+    `zones/${encodeURIComponent(zoneId)}/plant_growth_meta/${encodeURIComponent(plantId)}/${encodeURIComponent(weekId)}.json`,
+  );
+}
+
+export function writePhotoMeta(zoneId, plantId, weekId, deleteUrl) {
+  return writePath(
+    `zones/${encodeURIComponent(zoneId)}/plant_growth_meta/${encodeURIComponent(plantId)}/${encodeURIComponent(weekId)}`,
+    'PUT',
+    deleteUrl,
+  );
 }

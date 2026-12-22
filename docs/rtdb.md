@@ -108,6 +108,8 @@ commands/{deviceId}/{pushKey}           ← admin tulis, ESP32 baca lalu DELETE
 labels/{deviceId}                       ← nama greenhouse, admin tulis
 zones/{deviceId}/plant_growth/{plantId}/{weekId}
                                          ← metadata pertumbuhan + URL foto ImgBB, admin tulis
+zones/{deviceId}/plant_growth_meta/{plantId}/{weekId}
+                                         ← delete_url foto ImgBB, hanya admin baca/tulis
 ```
 
 `deviceId` = `DEVICE_ID` di `../smartgh-firmware/firmware/src/secrets.h` unit tersebut, harus sama persis dengan
@@ -126,6 +128,12 @@ Catatan pertumbuhan menyimpan `photo_url` dan `photo_thumbnail_url` dari ImgBB.
 Field lama `drive_file_id` boleh tetap ada pada data lama, tetapi tidak lagi
 diwajibkan oleh rules dan tidak ditulis untuk catatan baru. Kunci API ImgBB
 diisi di `public/config.js` (lihat README).
+
+Foto yang diunggah membawa EXIF `ImageDescription` (JSON data tanaman) dan
+`DateTimeOriginal`. Saat tanggal yang sama disimpan ulang, record diganti,
+foto baru diunggah, lalu foto lama dihapus dari ImgBB memakai `delete_url`
+yang disimpan di `plant_growth_meta` (tidak publik). Foto lama tanpa
+`delete_url` (sebelum fitur ini) tidak dapat dihapus otomatis.
 
 Empat hal yang perlu diingat:
 - **Baca = publik, tulis = terkunci.** Dashboard dibuka untuk semua orang (mode "Tamu"), jadi

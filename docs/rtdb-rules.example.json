@@ -18,6 +18,15 @@
               ".validate": "newData.hasChildren(['date', 'photo_url', 'created_at']) && newData.child('date').isString() && newData.child('date').val().length === 10 && newData.child('photo_url').isString() && newData.child('photo_url').val().length <= 500 && newData.child('created_at').isNumber() && (!newData.child('drive_file_id').exists() || (newData.child('drive_file_id').isString() && newData.child('drive_file_id').val().length <= 100)) && (!newData.child('photo_thumbnail_url').exists() || (newData.child('photo_thumbnail_url').isString() && newData.child('photo_thumbnail_url').val().length <= 500)) && (!newData.child('height_cm').exists() || (newData.child('height_cm').isNumber() && newData.child('height_cm').val() >= 0)) && (!newData.child('diameter_stem_mm').exists() || (newData.child('diameter_stem_mm').isNumber() && newData.child('diameter_stem_mm').val() >= 0)) && (!newData.child('leaf_count').exists() || (newData.child('leaf_count').isNumber() && newData.child('leaf_count').val() >= 0)) && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 300))"
             }
           }
+        },
+        "plant_growth_meta": {
+          "$plant": {
+            "$week": {
+              ".read": "auth.uid === 'ADMIN_UID'",
+              ".write": "auth.uid === 'ADMIN_UID'",
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            }
+          }
         }
       }
     },

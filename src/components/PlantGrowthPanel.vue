@@ -11,10 +11,14 @@ import {
 } from 'chart.js';
 import Icon from './Icon.vue';
 import {
+  deleteImgbbPhoto,
+  readPhotoMeta,
   readPlantGrowth,
   uploadPlantPhoto,
+  writePhotoMeta,
   writePlantGrowth,
 } from '../lib/firebase.js';
+import { attachExif } from '../lib/exif.js';
 import { state, zoneId } from '../lib/store.js';
 
 Chart.register(
@@ -121,6 +125,7 @@ function validate(form) {
 
 async function save(plant) {
   const form = forms.value[plant.id];
+  const previous = (rows.value[plant.id] || []).find(([weekId]) => weekId === form.weekId)?.[1];
   const validation = validate(form);
   if (validation) {
     error.value = validation;
@@ -131,22 +136,45 @@ async function save(plant) {
   error.value = '';
   notice.value = '';
   try {
-    const photo = await uploadPlantPhoto(form.file, {
+    const metrics = {
+      date: form.weekId,
+      plant: plant.name,
+      height_cm: form.height === '' ? null : Number(form.height),
+      diameter_stem_mm: form.diameter === '' ? null : Number(form.diameter),
+      leaf_count: form.leaves === '' ? null : Number(form.leaves),
+      note: form.note.trim(),
+    };
+    const previousMeta = previous
+      ? await readPhotoMeta(zoneId(), plant.id, form.weekId).catch(() => null)
+      : null;
+    const prepared = await attachExif(form.file, metrics);
+    const photo = await uploadPlantPhoto(prepared, {
       zoneId: zoneId(),
       plantId: plant.id,
       weekId: form.weekId,
     });
     await writePlantGrowth(zoneId(), plant.id, form.weekId, {
-      date: form.weekId,
-      height_cm: form.height === '' ? null : Number(form.height),
-      diameter_stem_mm: form.diameter === '' ? null : Number(form.diameter),
-      leaf_count: form.leaves === '' ? null : Number(form.leaves),
-      note: form.note.trim(),
+      ...metrics,
       photo_url: photo.url,
       photo_thumbnail_url: photo.thumbnailUrl,
       created_at: Date.now(),
     });
-    notice.value = `${plant.name} tersimpan untuk ${form.weekId}.`;
+    let cleanupWarning = '';
+    try {
+      if (photo.deleteUrl) {
+        await writePhotoMeta(zoneId(), plant.id, form.weekId, photo.deleteUrl);
+      }
+    } catch {
+      cleanupWarning = ' Penanda hapus foto baru gagal disimpan.';
+    }
+    if (previousMeta && previousMeta !== photo.deleteUrl) {
+      try {
+        await deleteImgbbPhoto(previousMeta);
+      } catch {
+        cleanupWarning = ' Foto lama gagal dihapus dari ImgBB.';
+      }
+    }
+    notice.value = `${plant.name} tersimpan untuk ${form.weekId}.${cleanupWarning}`;
     await load();
   } catch (err) {
     error.value = err.message;

@@ -61,6 +61,8 @@ Catatan mingguan disimpan di RTDB pada `zones/{deviceId}/plant_growth`; foto diu
 
 Kunci API ImgBB terbaca di browser dan tidak memerlukan kartu kredit. Foto lama yang masih memakai `drive_file_id`/URL Drive tetap tampil dari `photo_url` yang sudah tersimpan, tanpa migrasi.
 
+Sebelum diunggah, foto di-reencode ke JPEG (maks 1600 px) dan diberi EXIF `ImageDescription` berisi data tanaman (tanggal, nama tanaman, tinggi, diameter, jumlah daun, catatan) serta `DateTimeOriginal`. Menyimpan ulang tanggal yang sama akan mengganti record, menghapus foto ImgBB lama (lewat `delete_url` di `zones/{deviceId}/plant_growth_meta` yang hanya bisa dibaca admin), dan memakai foto baru. Foto lama yang dibuat sebelum fitur ini tidak memiliki `delete_url` sehingga tidak ikut terhapus.
+
 ## Deploy
 
 Project ini disiapkan untuk Cloudflare Pages dengan Git integration. Setiap push ke branch `main` akan memicu build dan deploy otomatis.
