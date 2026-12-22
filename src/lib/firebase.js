@@ -218,12 +218,27 @@ export async function uploadPlantPhoto(file, meta) {
   };
 }
 
-// Hapus foto lama di ImgBB lewat delete_url yang disimpan di path privat.
-export function deleteImgbbPhoto(deleteUrl) {
-  if (!/^https:\/\/ibb\.co\/[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(String(deleteUrl || ''))) {
-    return Promise.reject(new Error('URL hapus ImgBB tidak valid.'));
+// ImgBB hanya punya endpoint hapus tidak resmi: POST multipart ke ibb.co/json
+// dengan id + hash dari delete_url.
+export async function deleteImgbbPhoto(deleteUrl) {
+  const match = /^https:\/\/ibb\.co\/([A-Za-z0-9]+)\/([A-Za-z0-9]+)$/.exec(
+    String(deleteUrl || ''),
+  );
+  if (!match) throw new Error('URL hapus ImgBB tidak valid.');
+  const [, id, hash] = match;
+  const form = new FormData();
+  form.append('pathname', `/${id}/${hash}`);
+  form.append('action', 'delete');
+  form.append('delete', 'image');
+  form.append('from', 'resource');
+  form.append('deleting[id]', id);
+  form.append('deleting[hash]', hash);
+  const res = await fetch('https://ibb.co/json', { method: 'POST', body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.status_code !== 200) {
+    throw new Error('Foto lama gagal dihapus.');
   }
-  return fetch(deleteUrl, { mode: 'no-cors' });
+  return data;
 }
 
 export function readPhotoMeta(zoneId, plantId, weekId) {

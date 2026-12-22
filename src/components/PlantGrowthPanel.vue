@@ -136,9 +136,8 @@ async function save(plant) {
   error.value = '';
   notice.value = '';
   try {
-    const metrics = {
+    const record = {
       date: form.weekId,
-      plant: plant.name,
       height_cm: form.height === '' ? null : Number(form.height),
       diameter_stem_mm: form.diameter === '' ? null : Number(form.diameter),
       leaf_count: form.leaves === '' ? null : Number(form.leaves),
@@ -147,14 +146,14 @@ async function save(plant) {
     const previousMeta = previous
       ? await readPhotoMeta(zoneId(), plant.id, form.weekId).catch(() => null)
       : null;
-    const prepared = await attachExif(form.file, metrics);
+    const prepared = await attachExif(form.file, { ...record, plant: plant.name });
     const photo = await uploadPlantPhoto(prepared, {
       zoneId: zoneId(),
       plantId: plant.id,
       weekId: form.weekId,
     });
     await writePlantGrowth(zoneId(), plant.id, form.weekId, {
-      ...metrics,
+      ...record,
       photo_url: photo.url,
       photo_thumbnail_url: photo.thumbnailUrl,
       created_at: Date.now(),
